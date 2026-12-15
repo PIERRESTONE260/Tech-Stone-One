@@ -2,6 +2,25 @@
     'use strict';
 
     const TS1 = {};
+    const config = window.TS1_CONFIG || {};
+    const supabaseSdk = window.supabase;
+
+    TS1.configured = Boolean(
+        config.SUPABASE_URL &&
+        config.SUPABASE_ANON_KEY &&
+        supabaseSdk &&
+        typeof supabaseSdk.createClient === 'function'
+    );
+
+    TS1.sb = TS1.configured
+        ? supabaseSdk.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY, {
+            auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+            }
+        })
+        : null;
 
     function append(node, child) {
         if (child === null || child === undefined || child === false) return;
@@ -35,10 +54,25 @@
         const d = new Date(String(iso).slice(0, 10) + 'T00:00:00');
         return isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
     };
+
     TS1.fmtDateTime = ts => {
         if (!ts) return '';
         const d = new Date(ts);
         return isNaN(d) ? '' : d.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+    };
+
+    TS1.safeHttps = value => {
+        try {
+            const url = new URL(String(value || ''), window.location.href);
+            return url.protocol === 'https:' ? url.href : null;
+        } catch (_) {
+            return null;
+        }
+    };
+
+    TS1.safeImage = value => {
+        const url = TS1.safeHttps(value);
+        return url || null;
     };
 
     TS1.toast = (message, type) => {
@@ -63,8 +97,14 @@
         return d;
     };
 
-    TS1.signOut = () => {
-        localStorage.removeItem('ts1_admin_auth');
+    TS1.signOut = async () => {
+        if (TS1.sb) {
+            const { error } = await TS1.sb.auth.signOut();
+            if (error) {
+                TS1.toast('La déconnexion a échoué : ' + error.message, 'err');
+                return;
+            }
+        }
         location.reload();
     };
 
@@ -79,7 +119,43 @@
         reset();
     };
 
-    function card(title, ...content) {
+    TS1.openPasswordDialog = () => {
+        if (!TS1.sb) {
+            TS1.toast('Le service de connexion est indisponible.', 'err');
+            return;
+        }
+        const password = el('input', { type: 'password', autocomplete: 'new-password', minlength: '8', required: true });
+        const confirm = el('input', { type: 'password', autocomplete: 'new-password', minlength: '8', required: true });
+        const message = el('p', { class: 'msg', 'aria-live': 'polite' });
+        const form = el('form', { class: 'stack' },
+            field('Nouveau mot de passe (8 caractères minimum)', password),
+            field('Confirmer le nouveau mot de passe', confirm),
+            message,
+            el('button', { type: 'submit', class: 'btn primary', text: 'Mettre à jour' })
+        );
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (password.value.length < 8 || password.value !== confirm.value) {
+                message.className = 'msg err';
+                message.textContent = 'Vérifiez les deux mots de passe (8 caractères minimum).';
+                return;
+            }
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+            const { error } = await TS1.sb.auth.updateUser({ password: password.value });
+            button.disabled = false;
+            if (error) {
+                message.className = 'msg err';
+                message.textContent = 'Mise à jour impossible : ' + error.message;
+                return;
+            }
+            TS1.toast('Mot de passe mis à jour.', 'ok');
+            form.closest('dialog').close();
+        });
+        TS1.dialog('Changer le mot de passe', form);
+    };
+
+    function loginCard(title, ...content) {
         return el('div', { class: 'auth-wrap' },
             el('div', { class: 'auth-card' },
                 el('div', { class: 'brand' },
@@ -91,57 +167,97 @@
     TS1.authGate = opts => {
         const root = opts.root;
 
-        function showLogin() {
-            const msg = el('p', { class: 'msg', 'aria-live': 'polite' });
+        const showMessage = (message, type) => {
+            const node = root.querySelector('[data-auth-message]');
+            if (node) {
+                node.className = 'msg ' + (type || '');
+                node.textContent = message;
+            }
+        };
+
+        const showLogin = () => {
+            const msg = el('p', { class: 'msg', 'aria-live': 'polite', 'data-auth-message': '' });
             const email = el('input', { type: 'email', autocomplete: 'username', required: true, maxlength: 150 });
             const pass = el('input', { type: 'password', autocomplete: 'current-password', required: true, maxlength: 200 });
             const btn = el('button', { type: 'submit', class: 'btn primary', text: 'Se connecter' });
-            const form = el('form', { class: 'stack' }, field('Adresse e-mail', email), field('Mot de passe', pass), msg, btn);
+            const form = el('form', { class: 'stack' },
+                field('Adresse e-mail', email),
+                field('Mot de passe', pass),
+                msg,
+                btn
+            );
 
-            form.addEventListener('submit', e => {
-                e.preventDefault();
-                msg.className = 'msg err';
-
-                const enteredEmail = email.value.trim();
-                const enteredPass = pass.value;
-
-                // --- IDENTIFIANTS EN DUR DANS LE CODE ---
-                const ADMIN_EMAIL = 'CEO2705@gmail.com';
-                const ADMIN_PASS = 'TechStone2026!'; // Remplacez ici par le mot de passe de votre choix
-
-                if (enteredEmail === ADMIN_EMAIL && enteredPass === ADMIN_PASS) {
-                    // Sauvegarde de la session en local pour éviter de se reconnecter à chaque fois
-                    localStorage.setItem('ts1_admin_auth', JSON.stringify({ email: enteredEmail }));
-                    
-                    const profile = { id: 'ceo-local-id', role: 'direction', active: true, full_name: 'CEO Tech-Stone One' };
-                    root.replaceChildren();
-                    opts.onReady({ profile, user: { email: enteredEmail } });
-                } else {
-                    msg.textContent = 'E-mail ou mot de passe incorrect.';
+            form.addEventListener('submit', async event => {
+                event.preventDefault();
+                if (!TS1.sb) {
+                    showMessage('Connexion indisponible : vérifiez la configuration Supabase.', 'err');
+                    return;
                 }
+                btn.disabled = true;
+                btn.textContent = 'Connexion…';
+                const { data, error } = await TS1.sb.auth.signInWithPassword({
+                    email: email.value.trim(),
+                    password: pass.value
+                });
+                if (error) {
+                    btn.disabled = false;
+                    btn.textContent = 'Se connecter';
+                    showMessage('E-mail ou mot de passe incorrect.', 'err');
+                    return;
+                }
+                await acceptSession(data.session);
             });
 
-            root.replaceChildren(card(opts.title || 'Connexion',
+            root.replaceChildren(loginCard(opts.title || 'Connexion',
                 opts.subtitle ? el('p', { class: 'dim', text: opts.subtitle }) : null,
                 form,
                 el('a', { href: 'index.html', text: '← Retour au site' })));
-        }
+        };
 
-        // Vérification si déjà connecté via localStorage
-        const savedAuth = localStorage.getItem('ts1_admin_auth');
-        if (savedAuth) {
-            try {
-                const data = JSON.parse(savedAuth);
-                const profile = { id: 'ceo-local-id', role: 'direction', active: true, full_name: 'CEO Tech-Stone One' };
-                root.replaceChildren();
-                opts.onReady({ profile, user: { email: data.email } });
+        const acceptSession = async session => {
+            if (!session || !session.user || !TS1.sb) {
+                showLogin();
                 return;
-            } catch (e) {
-                localStorage.removeItem('ts1_admin_auth');
             }
+
+            const { data, error } = await TS1.sb
+                .from('profiles')
+                .select('id,email,full_name,title,role,pole,active')
+                .eq('id', session.user.id)
+                .maybeSingle();
+
+            if (error || !data || !data.active || (opts.roles && !opts.roles.includes(data.role))) {
+                await TS1.sb.auth.signOut();
+                showLogin();
+                const reason = error
+                    ? 'Impossible de vérifier votre profil. Réessayez ou contactez la direction.'
+                    : 'Votre compte est inactif ou ne possède pas les droits nécessaires.';
+                showMessage(reason, 'err');
+                return;
+            }
+
+            root.replaceChildren();
+            opts.onReady({ profile: data, user: session.user });
+        };
+
+        if (!TS1.sb) {
+            showLogin();
+            showMessage('Le service de connexion est indisponible. Vérifiez config.js et la bibliothèque Supabase.', 'err');
+            return;
         }
 
-        showLogin();
+        root.replaceChildren(loginCard(opts.title || 'Connexion',
+            el('p', { class: 'dim', text: 'Vérification de votre session…' })));
+
+        TS1.sb.auth.getSession().then(({ data, error }) => {
+            if (error) {
+                showLogin();
+                showMessage('Impossible de vérifier la session. Veuillez vous reconnecter.', 'err');
+                return;
+            }
+            if (data.session) acceptSession(data.session);
+            else showLogin();
+        });
     };
 
     window.TS1 = TS1;
