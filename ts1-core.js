@@ -226,7 +226,8 @@
                 .eq('id', session.user.id)
                 .maybeSingle();
 
-            if (error || !data || !data.active || (opts.roles && !opts.roles.includes(data.role))) {
+            const allowedRoles = opts.roles || ['direction'];
+            if (error || !data || !data.active || !allowedRoles.includes(data.role)) {
                 await TS1.sb.auth.signOut();
                 showLogin();
                 const reason = error
