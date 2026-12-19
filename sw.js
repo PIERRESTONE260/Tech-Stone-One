@@ -1,13 +1,13 @@
-const CACHE_NAME = 'ts1-v6';
-const RUNTIME_CACHE = 'ts1-runtime-v6';
+const CACHE_NAME = 'ts1-v7';
+const RUNTIME_CACHE = 'ts1-runtime-v7';
 
 const ICON_ASSETS = [
-    './logo.svg',
     './Tech-StoneOne.png',
-    './icons/icon-192.png',
-    './icons/icon-512.png',
-    './icons/icon-maskable-512.png',
-    './icons/apple-touch-icon.png'
+    './Tech-StoneOne.png',
+    
+    
+    
+    
 ];
 
 const CORE_ASSETS = [
