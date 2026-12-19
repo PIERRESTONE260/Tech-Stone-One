@@ -5,12 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Tech-Stone One | Innovation, IoT & Leadership</title>
 
-        <meta name="description" content="Tech-Stone One : Solutions innovantes en développement Web, Print NFC, Systèmes IoT, Formations en programmation et Leadership.">
+        <meta name="description" content="TECH-STONE ONE : innovation, développement web et logiciel, design, systèmes IoT, formation et leadership.">
         <meta name="theme-color" content="#060b13">
         <meta name="referrer" content="strict-origin-when-cross-origin">
         <meta property="og:type" content="website">
         <meta property="og:title" content="Tech-Stone One | Innovation, IoT & Leadership">
-        <meta property="og:description" content="Solutions innovantes en développement Web, Print NFC, Systèmes IoT, Formations en programmation et Leadership.">
+        <meta property="og:description" content="Innovation, développement web et logiciel, design, systèmes IoT, formation et leadership.">
         <meta property="og:image" content="Tech-StoneOne.png">
 
         <link rel="manifest" href="manifest.json">
@@ -143,6 +143,214 @@
         @media (min-width: 992px) { .hamburger { display: none; } .desktop-nav { display: flex; gap: 20px; align-items: center; } .desktop-nav a { color: var(--text-dim); text-decoration: none; font-weight: 600; cursor: pointer; transition: 0.3s; font-size: 0.9rem; } .desktop-nav a:hover { color: var(--text); } .desktop-nav a.active { color: #66b5ff; } }
         @media (max-width: 991px) { .desktop-nav { display: none; } }
         @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+        /* --- IDENTITÉ VISUELLE TS1 : bleu électrique, argent et noir --- */
+        :root {
+            --bg: #05070c;
+            --card: rgba(15, 21, 34, 0.94);
+            --accent: #0878ff;
+            --border: rgba(148, 163, 184, 0.18);
+            --text: #f8fafc;
+            --text-dim: #a7b2c4;
+            --green: #0e7a4e;
+        }
+        html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+        body {
+            background:
+                radial-gradient(ellipse at 82% 5%, rgba(0, 91, 255, .12), transparent 34rem),
+                #05070c;
+            color: var(--text);
+            padding-bottom: 0;
+        }
+        .top-bar {
+            height: 78px;
+            padding-inline: clamp(16px, 4vw, 56px);
+            background: rgba(5, 7, 12, .88);
+            border-bottom-color: rgba(115, 157, 220, .18);
+        }
+        .logo-box { gap: 13px; min-width: 0; }
+        .logo-img {
+            width: 48px; height: 48px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 12px rgba(0, 102, 255, .22));
+        }
+        .logo-box span {
+            font-size: clamp(.88rem, 1.4vw, 1.05rem) !important;
+            letter-spacing: .08em !important;
+            white-space: nowrap;
+        }
+        .desktop-nav { gap: clamp(10px, 1.25vw, 20px) !important; }
+        .desktop-nav a { font-size: .82rem !important; }
+        .desktop-nav a:hover, .desktop-nav a.active { color: #60aaff !important; }
+        .system-status { border-radius: 999px; }
+        .main-container { max-width: 1280px; padding-inline: clamp(16px, 3vw, 36px); }
+        .hero {
+            height: clamp(460px, 62vw, 590px);
+            min-height: 440px;
+            margin-bottom: clamp(52px, 7vw, 88px);
+            border-radius: 28px;
+            border-color: rgba(120, 164, 235, .2);
+            background: #080e1a;
+            box-shadow: 0 28px 80px rgba(0, 0, 0, .42);
+            isolation: isolate;
+        }
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                linear-gradient(90deg, rgba(3, 7, 15, .94) 0%, rgba(3, 7, 15, .78) 44%, rgba(3, 7, 15, .16) 100%),
+                linear-gradient(0deg, rgba(3, 7, 15, .38), transparent 48%);
+        }
+        .hero-img {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            object-position: center;
+            filter: brightness(.72) contrast(1.08) saturate(.82);
+        }
+        .hero-content {
+            left: clamp(24px, 7vw, 88px);
+            top: 50%;
+            transform: translateY(-50%);
+            width: min(690px, 82%);
+            text-align: left;
+        }
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+            padding: 9px 13px;
+            border: 1px solid rgba(96, 165, 250, .36);
+            border-radius: 999px;
+            background: rgba(4, 22, 48, .52);
+            color: #b9d9ff;
+            font-size: .72rem;
+            font-weight: 800;
+            letter-spacing: .13em;
+        }
+        .hero-kicker-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: #1685ff;
+            box-shadow: 0 0 14px #1685ff;
+        }
+        .hero-content h1 {
+            max-width: 700px;
+            margin-bottom: 20px;
+            font-size: clamp(2.25rem, 5.4vw, 4.7rem);
+            line-height: 1.04;
+            letter-spacing: -.045em;
+            text-wrap: balance;
+        }
+        .hero-content p {
+            max-width: 570px;
+            margin: 0;
+            color: #d0d9e8;
+            font-size: clamp(1rem, 1.45vw, 1.18rem);
+            line-height: 1.75;
+        }
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
+        }
+        .hero-btn {
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 0 20px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: .92rem;
+            font-weight: 750;
+            transition: transform .2s ease, background .2s ease, border-color .2s ease;
+        }
+        .hero-btn:hover { transform: translateY(-2px); }
+        .hero-btn-primary {
+            color: white;
+            background: linear-gradient(110deg, #075be0, #087dff);
+            box-shadow: 0 10px 28px rgba(0, 105, 255, .28);
+        }
+        .hero-btn-secondary {
+            color: #edf5ff;
+            background: rgba(8, 17, 31, .48);
+            border-color: rgba(205, 222, 247, .32);
+            backdrop-filter: blur(12px);
+        }
+        .section-header {
+            margin-bottom: 24px;
+            border-left: 3px solid #1685ff;
+            padding-left: 16px;
+        }
+        .section-header h2 { font-size: clamp(1.35rem, 2.5vw, 1.8rem); letter-spacing: -.025em; }
+        .grid { gap: 18px; margin-bottom: clamp(42px, 6vw, 64px); }
+        .card {
+            border-color: rgba(148, 163, 184, .16);
+            background: linear-gradient(145deg, rgba(18, 27, 44, .96), rgba(9, 14, 25, .96));
+            border-radius: 18px;
+        }
+        .card:hover {
+            border-color: rgba(35, 130, 255, .58);
+            box-shadow: 0 16px 42px rgba(0, 73, 180, .14);
+        }
+        .service-icon { color: #58a6ff; }
+        .call-card { border: 1px solid rgba(255,255,255,.12); }
+        .call-card.recruit {
+            background: linear-gradient(125deg, #071a35, #064da8 72%, #0878ff);
+            border-color: rgba(100, 170, 255, .28);
+        }
+        .btn-teams.green { background: #07111f; border-color: rgba(255,255,255,.65); }
+        input, select, textarea { border-color: rgba(148,163,184,.24); }
+        input:focus, textarea:focus, select:focus { border-color: #1685ff; }
+        footer { background: #03050a; }
+        @media (max-width: 991px) {
+            .top-bar { height: 70px; }
+            .main-container { margin-top: 96px; }
+            .hero { height: 540px; }
+            .hero::after {
+                background: linear-gradient(90deg, rgba(3,7,15,.92), rgba(3,7,15,.62)),
+                            linear-gradient(0deg, rgba(3,7,15,.45), transparent);
+            }
+            .hero-content { width: 86%; left: 7%; }
+        }
+        @media (max-width: 600px) {
+            .top-bar { padding-inline: 14px; }
+            .logo-img { width: 42px; height: 42px; }
+            .logo-box span { font-size: .78rem !important; letter-spacing: .045em !important; }
+            .main-container { padding-inline: 14px; margin-top: 88px; }
+            .hero {
+                height: 520px;
+                min-height: 490px;
+                border-radius: 20px;
+                margin-bottom: 48px;
+            }
+            .hero-img { object-position: 58% center; }
+            .hero::after {
+                background: linear-gradient(90deg, rgba(3,7,15,.92), rgba(3,7,15,.64)),
+                            linear-gradient(0deg, rgba(3,7,15,.54), transparent);
+            }
+            .hero-content { left: 22px; width: calc(100% - 44px); }
+            .hero-kicker { font-size: .62rem; letter-spacing: .08em; margin-bottom: 18px; }
+            .hero-content h1 { font-size: clamp(2.2rem, 10vw, 3.1rem); }
+            .hero-content p { font-size: .98rem; line-height: 1.65; }
+            .hero-actions { flex-direction: column; align-items: stretch; margin-top: 24px; }
+            .hero-btn { width: 100%; min-height: 50px; }
+            .contact-row { grid-template-columns: 1fr; }
+            .section-header { margin-bottom: 20px; }
+            .card { padding: 21px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .hero-btn, .card { transition: none !important; }
+        }
+
     </style>
     </head>
     <body>
@@ -161,7 +369,7 @@
             <a class="drawer-item" href="#manual"><i class="fas fa-shield-halved"></i> Manuel Interne</a>
             <a class="drawer-item" href="#contact"><i class="fas fa-paper-plane"></i> Demandes</a>
             <a class="drawer-item" href="academy.html"><i class="fas fa-graduation-cap"></i> TS1 Academy</a>
-            <a class="drawer-item" href="membre.html"><i class="fas fa-lock"></i> Espace membre</a>
+            <a class="drawer-item" href="Membre.html"><i class="fas fa-lock"></i> Espace membre</a>
             <button type="button" class="drawer-item install-btn-drawer install-btn" hidden><i class="fas fa-download"></i> Installer l'application</button>
         </nav>
 
@@ -174,7 +382,7 @@
             <nav class="desktop-nav" aria-label="Navigation">
                 <div class="system-status" id="system-status" title="Vérification du site en cours…">
                     <div class="status-dot" id="status-dot"></div>
-                    <span id="system-latency" role="status">TS1 Core : …</span>
+                    <span id="system-latency" role="status">Site : vérification…</span>
                 </div>
 
                 <a href="#home" class="active" id="d-home">Hub</a>
@@ -185,7 +393,7 @@
                 <a href="#manual" id="d-manual">Manuel</a>
                 <a href="#contact" id="d-contact">Contact</a>
                 <a href="academy.html">Academy</a>
-                <a href="membre.html">Espace membre</a>
+                <a href="Membre.html">Espace membre</a>
                 <button type="button" class="install-btn" hidden><i class="fas fa-download"></i> Installer</button>
             </nav>
             <button type="button" class="hamburger" id="hamburger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="sidebar"><i class="fas fa-bars-staggered"></i></button>
@@ -198,8 +406,13 @@
                     <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1200"
                         class="hero-img" alt="Circuits électroniques et technologie avancée" referrerpolicy="no-referrer">
                     <div class="hero-content">
-                        <h1>Bienvenue chez Tech-Stone One</h1>
-                        <p>"L'innovation, l'IoT, la programmation et le leadership pour construire l'avenir ensemble."</p>
+                        <span class="hero-kicker"><span class="hero-kicker-dot"></span> TECHNOLOGIE · INNOVATION · DIVERSITÉ</span>
+                        <h1>Construire aujourd’hui les solutions de demain.</h1>
+                        <p>TECH-STONE ONE réunit la technologie, la créativité et le partage des compétences pour faire avancer les idées.</p>
+                        <div class="hero-actions">
+                            <a class="hero-btn hero-btn-primary" href="#projects">Découvrir nos projets <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            <a class="hero-btn hero-btn-secondary" href="#contact">Parlons de votre projet</a>
+                        </div>
                     </div>
                 </div>
 
@@ -256,7 +469,7 @@
                     <i class="fas fa-users-gear" style="font-size: 2.5rem; margin-bottom: 15px;" aria-hidden="true"></i>
                     <h2>Espace Membre</h2>
                     <p>Réunions d'équipe, manuel opérationnel et formations : l'accès est réservé aux membres connectés.</p>
-                    <a href="membre.html" class="btn-teams">
+                    <a href="Membre.html" class="btn-teams">
                         <i class="fas fa-lock"></i> Accéder à l'espace membre
                     </a>
                 </div>
@@ -352,7 +565,7 @@
                     <i class="fas fa-lock service-icon" aria-hidden="true"></i>
                     <h3>Accès réservé aux membres</h3>
                     <p class="muted">Le manuel opérationnel de Tech-Stone One est un document confidentiel contenant nos directives de développement, d'IoT et de leadership d'équipe.</p>
-                    <a href="membre.html" class="btn-portfolio">Se connecter à l'espace membre</a>
+                    <a href="Membre.html" class="btn-portfolio">Se connecter à l'espace membre</a>
                 </div>
             </section>
 
@@ -373,7 +586,7 @@
                         </select>
                         <label class="sr-only" for="c_msg">Détails du projet</label>
                         <textarea id="c_msg" rows="5" placeholder="Détails du projet..." maxlength="1500" required></textarea>
-                        <div class="hp-field" aria-hidden="type">
+                        <div class="hp-field" aria-hidden="true">
                             <label for="c_site">Ne pas remplir</label>
                             <input type="text" id="c_site" name="c_site" tabindex="-1" autocomplete="off">
                         </div>
