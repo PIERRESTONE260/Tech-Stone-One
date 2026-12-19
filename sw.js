@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ts1-v5';
-const RUNTIME_CACHE = 'ts1-runtime-v5';
+const CACHE_NAME = 'ts1-v6';
+const RUNTIME_CACHE = 'ts1-runtime-v6';
 
 const ICON_ASSETS = [
     './logo.svg',
@@ -13,8 +13,8 @@ const ICON_ASSETS = [
 const CORE_ASSETS = [
     './',
     './index.html',
-    './membre.html',
-    './admin.html',
+    './Membre.html',
+    './Admin.html',
     './ts1-core.js',
     './ts1-ui.css',
     './manifest.json'
