@@ -122,11 +122,24 @@ body.menu-open{overflow:hidden}
 
 /* News and events */
 .news-img,.event-img{display:block;width:100%;object-fit:cover;border:1px solid var(--border);border-radius:12px}
-.news-img{height:170px;margin-bottom:15px}.event-img{height:190px;margin-bottom:15px}
+.news-img{height:170px;margin-bottom:15px}
 .news-source{color:#83bdff;font-size:.75rem;font-weight:750;text-transform:uppercase;letter-spacing:.06em}
-.event-card{border-color:var(--border);background:linear-gradient(160deg,rgba(255,255,255,.045),transparent 70%)}
-.badge-live{position:absolute;top:15px;right:15px;padding:4px 10px;border-radius:6px;background:#c92735;color:#fff;font-size:.7rem;font-weight:800;animation:live-pulse 1.5s ease-in-out infinite}
-@keyframes live-pulse{50%{opacity:.58}}
+.events-section{margin:0 0 clamp(42px,6vw,66px)}
+.events-heading{align-items:flex-end;margin-bottom:22px}
+.events-heading>div{max-width:720px}
+.events-heading h2{margin-top:7px}
+.events-intro{margin:10px 0 0;color:var(--muted);font-size:.96rem;line-height:1.7}
+.events-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.event-card{overflow:hidden;padding:0;border-color:var(--border);background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(9,14,25,.96) 72%);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.event-card:hover{transform:translateY(-4px);border-color:rgba(131,189,255,.42);box-shadow:0 16px 34px rgba(0,0,0,.2)}
+.event-media{position:relative;overflow:hidden;aspect-ratio:16/9;background:rgba(255,255,255,.035)}
+.event-img{width:100%;height:100%;object-fit:cover;border:0;border-radius:0;transition:transform .35s ease}
+.event-card:hover .event-img{transform:scale(1.035)}
+.event-category{position:absolute;left:16px;bottom:14px;padding:6px 10px;border:1px solid rgba(255,255,255,.2);border-radius:6px;background:rgba(7,16,30,.82);color:#d9eaff;font-size:.68rem;font-weight:800;letter-spacing:.09em}
+.event-content{padding:22px 23px 24px}
+.event-content h3{margin:0 0 9px;color:var(--text);font-size:1.2rem;line-height:1.3;font-weight:800}
+.event-content p{margin:0;color:var(--muted);line-height:1.7}
+.event-detail{display:inline-flex;margin-top:17px;padding-top:12px;border-top:1px solid var(--border);color:#83bdff;font-size:.76rem;font-weight:750;letter-spacing:.025em}
 
 /* Call-to-action blocks */
 .call-card{margin-bottom:50px;padding:clamp(24px,4vw,38px);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius-lg);background:linear-gradient(125deg,#073c83,#0878d8 72%,#0787ef);color:#fff;text-align:center;box-shadow:0 14px 34px rgba(0,92,220,.18)}
@@ -182,6 +195,10 @@ footer{background:#03050a;border-top:1px solid var(--border)}
  .hero::after{background:linear-gradient(90deg,rgba(3,7,15,.93),rgba(3,7,15,.72)),linear-gradient(0deg,rgba(3,7,15,.5),rgba(3,7,15,.12))}
  .hero-content{width:min(82%,680px);margin:0 auto;padding:0;transform:none}
  .hero-img{object-position:center}
+}
+@media(max-width:760px){
+ .events-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+ .event-content{padding:20px}
 }
 @media(max-width:600px){
  :root{--header-height:70px}
@@ -358,21 +375,40 @@ footer{background:#03050a;border-top:1px solid var(--border)}
                     </div>
                 </section>
 
-                <div class="section-header"><h2>Événements à la Une</h2></div>
-                <div class="grid">
-                    <div class="card event-card">
-                        <span class="badge-live">BIENTÔT</span>
-                        <img src="projets/EduSearch.png" class="event-img" alt="Projet EduSearch" loading="lazy">
-                        <h4>EduSearch</h4>
-                        <p class="muted-sm">Présentation de notre plateforme éducative et outils de recherche intelligents.</p>
+                <section class="events-section" aria-labelledby="events-title">
+                    <div class="section-header events-heading">
+                        <div>
+                            <span class="section-eyebrow">ACTUALITÉS TECH-STONE ONE</span>
+                            <h2 id="events-title">Événements à la une</h2>
+                            <p class="events-intro">Découvrez les projets et les initiatives qui font vivre notre communauté.</p>
+                        </div>
                     </div>
-                    <div class="card event-card">
-                        <img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=500"
-                            class="event-img" alt="Atelier de codage JavaScript et Leadership" loading="lazy" referrerpolicy="no-referrer">
-                        <h4>Atelier Code & Leadership</h4>
-                        <p class="muted-sm">Session interne sur le développement avancé et l'animation d'équipes performantes.</p>
+                    <div class="events-grid">
+                        <article class="card event-card">
+                            <div class="event-media">
+                                <img src="projets/EduSearch.png" class="event-img" alt="Aperçu du projet EduSearch" loading="lazy">
+                                <span class="event-category">PROJET</span>
+                            </div>
+                            <div class="event-content">
+                                <h3>EduSearch</h3>
+                                <p class="muted-sm">Présentation de notre plateforme éducative et de ses outils de recherche intelligents.</p>
+                                <span class="event-detail">Innovation éducative</span>
+                            </div>
+                        </article>
+                        <article class="card event-card">
+                            <div class="event-media">
+                                <img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=900&q=80"
+                                    class="event-img" alt="Environnement technologique pour un atelier de codage" loading="lazy" referrerpolicy="no-referrer">
+                                <span class="event-category">FORMATION</span>
+                            </div>
+                            <div class="event-content">
+                                <h3>Atelier Code &amp; Leadership</h3>
+                                <p class="muted-sm">Session interne consacrée au développement avancé et à l’animation d’équipes performantes.</p>
+                                <span class="event-detail">Compétences &amp; collaboration</span>
+                            </div>
+                        </article>
                     </div>
-                </div>
+                </section>
 
                 <div class="call-card recruit">
                     <img src="logo-officiel.jpg" alt="Logo Tech-Stone One"
