@@ -111,7 +111,7 @@
                 var link = document.getElementById('d-' + id);
                 if (link) { link.classList.add('active'); link.setAttribute('aria-current', 'page'); }
 
-                document.title = (id === 'home' ? '' : link ? link.textContent + ' | ' : '') + 'Tech-Stone One | Innovation, IoT & Leadership';
+                document.title = (id === 'home' ? '' : link ? link.textContent + ' | ' : '') + 'TECH-STONE ONE | Innovation & Solutions technologiques';
                 window.scrollTo(0, 0);
 
                 if (id === 'news') loadInternalNews();
