@@ -531,6 +531,101 @@
             .drawer, .drawer-item, .hamburger-lines span { transition: none !important; }
         }
 
+
+        /* --- ACCUEIL : HERO RESPONSIVE ET LISIBLE --- */
+        .hero {
+            min-height: 500px;
+            height: clamp(500px, 58vw, 640px);
+            background: #050b16;
+        }
+        .hero-img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 48%;
+        }
+        .hero-content { max-width: 760px; }
+        .hero-kicker { line-height: 1.45; }
+        .hero-content h1 { max-width: 720px; }
+        .hero-content p { text-wrap: pretty; }
+        .hero-actions { align-items: center; }
+        .hero-btn { min-width: 190px; min-height: 52px; }
+        .hero-btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+        @media (min-width: 992px) {
+            .hero { height: clamp(560px, 48vw, 660px); }
+            .hero-content { width: min(720px, 78%); }
+        }
+        @media (max-width: 991px) {
+            .hero {
+                height: auto;
+                min-height: 570px;
+                padding: 48px 0;
+            }
+            .hero-content {
+                position: relative;
+                top: auto; left: auto;
+                transform: none;
+                width: calc(100% - 64px);
+                max-width: 680px;
+                margin: 0 auto;
+            }
+            .hero::after {
+                background:
+                    linear-gradient(90deg, rgba(3,7,15,.92), rgba(3,7,15,.70)),
+                    linear-gradient(0deg, rgba(3,7,15,.48), rgba(3,7,15,.12));
+            }
+        }
+        @media (max-width: 600px) {
+            .hero {
+                min-height: 0;
+                height: auto;
+                padding: 42px 0 38px;
+                border-radius: 20px;
+            }
+            .hero-content {
+                width: calc(100% - 42px);
+                margin: 0 auto;
+            }
+            .hero-kicker {
+                max-width: 100%;
+                white-space: normal;
+                font-size: .62rem;
+                letter-spacing: .065em;
+                padding: 9px 11px;
+                margin-bottom: 22px;
+            }
+            .hero-content h1 {
+                font-size: clamp(2.05rem, 9.2vw, 3.1rem);
+                line-height: 1.06;
+                letter-spacing: -.04em;
+                margin-bottom: 20px;
+            }
+            .hero-content p {
+                font-size: 1rem;
+                line-height: 1.72;
+                max-width: 100%;
+            }
+            .hero-actions {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                margin-top: 26px;
+            }
+            .hero-btn {
+                width: 100%;
+                min-width: 0;
+                min-height: 54px;
+                padding-inline: 16px;
+                font-size: .94rem;
+            }
+        }
+        @media (max-width: 380px) {
+            .hero-content { width: calc(100% - 34px); }
+            .hero-content h1 { font-size: 2rem; }
+            .hero-kicker { font-size: .57rem; }
+        }
+
     </style>
     </head>
     <body>
@@ -596,8 +691,9 @@
 
             <section id="page-home" class="page active">
                 <div class="hero">
-                    <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1200"
-                        class="hero-img" alt="Circuits électroniques et technologie avancée" referrerpolicy="no-referrer">
+                    <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1800&q=85"
+                        class="hero-img" alt="Visualisation de circuits et de données numériques, illustrant l'innovation technologique"
+                        width="1800" height="1200" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">
                     <div class="hero-content">
                         <span class="hero-kicker"><span class="hero-kicker-dot"></span> TECHNOLOGIE · INNOVATION · DIVERSITÉ</span>
                         <h1>Construire aujourd’hui les solutions de demain.</h1>
