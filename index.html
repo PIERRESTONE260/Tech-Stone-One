@@ -213,6 +213,26 @@ footer{background:#03050a;border-top:1px solid var(--border)}
  .page.active{animation:none}
 }
 
+        
+/* Expertise — cartes de présentation */
+.expertise-section{margin:0 0 clamp(52px,7vw,86px)}
+.expertise-heading{max-width:760px;margin-bottom:28px;border:0;padding:0}
+.section-eyebrow{display:block;margin-bottom:9px;color:#75b7ff;font-size:.7rem;font-weight:800;letter-spacing:.16em}
+.expertise-heading h2{font-size:clamp(1.65rem,3vw,2.2rem);letter-spacing:-.035em}
+.section-intro{max-width:620px;margin-top:10px;color:var(--text-muted);font-size:1rem;line-height:1.7}
+.expertise-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.expertise-card{display:flex;flex-direction:column;min-height:260px;padding:24px 22px 22px;overflow:hidden}
+.expertise-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
+.expertise-icon{display:grid;place-items:center;width:54px;height:54px;border:1px solid rgba(68,151,255,.28);border-radius:15px;background:linear-gradient(145deg,rgba(8,120,255,.2),rgba(8,120,255,.055));color:#80bdff;font-size:1.35rem}
+.expertise-index{color:rgba(167,178,196,.48);font-size:.78rem;font-weight:800;letter-spacing:.1em}
+.expertise-card h3{margin-bottom:10px;font-size:1.05rem;line-height:1.4}
+.expertise-card p{font-size:.88rem;line-height:1.7}
+.expertise-line{width:38px;height:3px;margin-top:auto;padding-top:0;border-radius:5px;background:linear-gradient(90deg,#0878ff,rgba(8,120,255,.15));transition:width .25s ease}
+.expertise-card:hover .expertise-line{width:68px}
+@media(max-width:1050px){.expertise-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.expertise-section{margin-bottom:52px}.expertise-heading{margin-bottom:21px}.expertise-grid{grid-template-columns:minmax(0,1fr);gap:13px}.expertise-card{min-height:0;padding:21px}.expertise-card-top{margin-bottom:18px}.expertise-card h3{font-size:1.02rem}}
+@media(prefers-reduced-motion:reduce){.expertise-line{transition:none}}
+
         </style>
     </head>
     <body>
@@ -292,29 +312,51 @@ footer{background:#03050a;border-top:1px solid var(--border)}
                     </div>
                 </div>
 
-                <div class="section-header"><h2>Nos Domaines d'Expertise</h2></div>
-                <div class="grid">
-                    <div class="card">
-                        <i class="fas fa-laptop-code service-icon" aria-hidden="true"></i>
-                        <h3>Dév. Web & Logiciel</h3>
-                        <p class="muted">Création de solutions cloud, applications performantes et architectures modernes.</p>
+                <section class="expertise-section" aria-labelledby="expertise-title">
+                    <div class="section-header expertise-heading">
+                        <span class="section-eyebrow">CE QUE NOUS FAISONS</span>
+                        <h2 id="expertise-title">Nos domaines d’expertise</h2>
+                        <p class="section-intro">Des compétences complémentaires pour transformer les idées en solutions concrètes.</p>
                     </div>
-                    <div class="card">
-                        <i class="fas fa-id-badge service-icon" aria-hidden="true"></i>
-                        <h3>Design & Print NFC</h3>
-                        <p class="muted">Identité visuelle, interfaces graphiques et sécurité d'accès moderne.</p>
+                    <div class="expertise-grid">
+                        <article class="card expertise-card">
+                            <div class="expertise-card-top">
+                                <span class="expertise-icon"><i class="fas fa-laptop-code" aria-hidden="true"></i></span>
+                                <span class="expertise-index">01</span>
+                            </div>
+                            <h3>Développement web & logiciel</h3>
+                            <p class="muted">Création de solutions cloud, d’applications performantes et d’architectures modernes.</p>
+                            <span class="expertise-line" aria-hidden="true"></span>
+                        </article>
+                        <article class="card expertise-card">
+                            <div class="expertise-card-top">
+                                <span class="expertise-icon"><i class="fas fa-id-badge" aria-hidden="true"></i></span>
+                                <span class="expertise-index">02</span>
+                            </div>
+                            <h3>Design & solutions NFC</h3>
+                            <p class="muted">Identité visuelle, interfaces graphiques et solutions modernes de contrôle d’accès.</p>
+                            <span class="expertise-line" aria-hidden="true"></span>
+                        </article>
+                        <article class="card expertise-card">
+                            <div class="expertise-card-top">
+                                <span class="expertise-icon"><i class="fas fa-microchip" aria-hidden="true"></i></span>
+                                <span class="expertise-index">03</span>
+                            </div>
+                            <h3>Systèmes IoT & embarqués</h3>
+                            <p class="muted">Diagnostic, maintenance électronique et conception d’objets connectés intelligents.</p>
+                            <span class="expertise-line" aria-hidden="true"></span>
+                        </article>
+                        <article class="card expertise-card">
+                            <div class="expertise-card-top">
+                                <span class="expertise-icon"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span>
+                                <span class="expertise-index">04</span>
+                            </div>
+                            <h3>TS1 Academy & leadership</h3>
+                            <p class="muted">Formation aux langages de programmation et accompagnement au leadership d’équipe.</p>
+                            <span class="expertise-line" aria-hidden="true"></span>
+                        </article>
                     </div>
-                    <div class="card">
-                        <i class="fas fa-microchip service-icon" aria-hidden="true"></i>
-                        <h3>Systèmes IoT & Embarqués</h3>
-                        <p class="muted">Diagnostic, maintenance électronique et objets connectés intelligents.</p>
-                    </div>
-                    <div class="card">
-                        <i class="fas fa-graduation-cap service-icon" aria-hidden="true"></i>
-                        <h3>TS1 Academy & Leadership</h3>
-                        <p class="muted">Formation aux langages de programmation et mentorat pour devenir un leader d'équipe d'excellence.</p>
-                    </div>
-                </div>
+                </section>
 
                 <div class="section-header"><h2>Événements à la Une</h2></div>
                 <div class="grid">
