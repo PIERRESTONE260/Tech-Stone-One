@@ -59,11 +59,7 @@
                 { title: 'Succès FilmsAll', description: 'Déploiement sur Netlify OK.', image_url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400', source: 'TS NEWS' },
                 { title: 'FilmsAll v2', description: 'Sécurité renforcée.', image_url: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=400', source: 'TS NEWS' }
             ];
-            var AGENDA_FALLBACK = [
-                { starts_on: '2026-04-18', title: 'Réunion Stratégique TS1', description: 'Déploiement des terminaux NFC.' },
-                { starts_on: '2026-04-22', title: 'Audit de Sécurité', description: 'Revue des protocoles du manuel opérationnel.' },
-                { starts_on: '2026-04-30', title: 'Lancement Beta "FilmsAll"', description: 'Phase de test public de la plateforme.' }
-            ];
+            var AGENDA_FALLBACK = []; /* Aucun faux événement : les données réelles viennent de Supabase. */
 
             /* ---------- MENU ACCESSIBLE ---------- */
             var sidebar = document.getElementById('sidebar');
@@ -177,37 +173,50 @@
             }
 
             /* ---------- AGENDA ---------- */
+            function parseAgendaDate(value) {
+                var match = String(value || '').slice(0, 10).match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+                if (!match) return null;
+                var year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+                var date = new Date(year, month - 1, day);
+                if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+                date.setHours(0, 0, 0, 0);
+                return date;
+            }
+
             function agendaItem(ev, past) {
-                var d = new Date(String(ev.starts_on).slice(0, 10) + 'T00:00:00');
+                var d = parseAgendaDate(ev.starts_on);
+                if (!d) return '';
                 var month = d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '').toUpperCase();
-                return '<div class="agenda-item' + (past ? ' past' : '') + '">' +
-                    '<div class="agenda-date"><span style="font-size:1.2rem; font-weight:700;">' + d.getDate() + '</span><span>' + esc(month) + '</span><span style="font-size:0.7rem;">' + d.getFullYear() + '</span></div>' +
+                return '<article class="agenda-item' + (past ? ' past' : '') + '">' +
+                    '<div class="agenda-date" aria-label="' + d.toLocaleDateString('fr-FR') + '">' +
+                    '<span class="agenda-day">' + d.getDate() + '</span><span class="agenda-month">' + esc(month) + '</span><span class="agenda-year">' + d.getFullYear() + '</span></div>' +
                     '<div><h4>' + esc(ev.title) + (past ? ' <small>(terminé)</small>' : '') + '</h4>' +
-                    (ev.description ? '<p class="muted-sm">' + esc(ev.description) + '</p>' : '') + '</div></div>';
+                    (ev.description ? '<p>' + esc(ev.description) + '</p>' : '') + '</div></article>';
             }
 
             function renderAgenda(rows) {
                 var today = new Date();
                 today.setHours(0, 0, 0, 0);
-                function when(e) { return new Date(String(e.starts_on).slice(0, 10) + 'T00:00:00'); }
-                var valid = rows.filter(function (e) { return e && e.title && e.starts_on && !isNaN(when(e)); });
+                function when(e) { return parseAgendaDate(e.starts_on); }
+                var valid = rows.filter(function (e) { return e && String(e.title || '').trim() && when(e); });
                 var sorted = valid.slice().sort(function (a, b) { return when(a) - when(b); });
                 var upcoming = sorted.filter(function (e) { return when(e) >= today; });
                 var past = sorted.filter(function (e) { return when(e) < today; }).reverse();
 
-                var html = '<p class="agenda-sub">À venir</p>';
-                html += upcoming.length
+                var output = '<p class="agenda-sub">À venir</p>';
+                output += upcoming.length
                     ? upcoming.map(function (e) { return agendaItem(e, false); }).join('')
-                    : '<p class="agenda-empty">Aucun événement à venir pour le moment.</p>';
+                    : '<p class="agenda-empty">Aucun événement à venir pour le moment. Les prochaines dates seront publiées ici.</p>';
                 if (past.length) {
-                    html += '<p class="agenda-sub">Événements passés</p>' + past.map(function (e) { return agendaItem(e, true); }).join('');
+                    output += '<p class="agenda-sub">Événements passés</p>' + past.map(function (e) { return agendaItem(e, true); }).join('');
                 }
-                document.getElementById('agenda-container').innerHTML = html;
+                document.getElementById('agenda-container').innerHTML = output;
             }
 
             function loadAgenda() {
                 loadOnce('agenda', 'agenda_events?select=title,description,starts_on&order=starts_on.asc&limit=200', AGENDA_FALLBACK)
-                    .then(function (res) { renderAgenda(res.rows); });
+                    .then(function (res) { renderAgenda(res.rows); })
+                    .catch(function () { renderAgenda([]); });
             }
 
             /* ---------- RÉALISATIONS ---------- */

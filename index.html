@@ -156,6 +156,33 @@ body.menu-open{overflow:hidden}
 .event-content p{margin:0;color:var(--muted);line-height:1.7}
 .event-detail{display:inline-flex;margin-top:17px;padding-top:12px;border-top:1px solid var(--border);color:#83bdff;font-size:.76rem;font-weight:750;letter-spacing:.025em}
 
+/* Calendar and agenda */
+.agenda-page-heading{max-width:760px;margin:0 0 30px}
+.agenda-page-heading h2{margin:8px 0 10px;color:var(--text);font-size:clamp(1.8rem,4vw,2.55rem);line-height:1.15;letter-spacing:-.035em}
+.agenda-page-heading>p{margin:0;color:var(--muted);font-size:.96rem;line-height:1.75}
+.agenda-panel{padding:clamp(20px,3vw,30px);border-color:var(--border);background:linear-gradient(155deg,rgba(255,255,255,.045),rgba(9,14,25,.96) 75%)}
+.agenda-sub{display:flex;align-items:center;gap:12px;margin:0 0 15px;color:var(--text);font-size:1.02rem;font-weight:800}
+.agenda-sub:not(:first-child){margin-top:30px}
+.agenda-sub::after{content:"";height:1px;flex:1;background:var(--border)}
+.agenda-item{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:18px;margin:0 0 12px;padding:15px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.025)}
+.agenda-date{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:76px;padding:8px;border:1px solid rgba(131,189,255,.22);border-radius:11px;background:rgba(8,91,171,.16);color:#b9d9ff;text-align:center}
+.agenda-date .agenda-day{font-size:1.55rem;font-weight:850;line-height:1.1}
+.agenda-date .agenda-month{margin-top:3px;font-size:.7rem;font-weight:850;letter-spacing:.08em}
+.agenda-date .agenda-year{margin-top:2px;color:var(--muted);font-size:.68rem}
+.agenda-item h4{margin:0 0 5px;color:var(--text);font-size:1rem;font-weight:800}
+.agenda-item p{margin:0;color:var(--muted);line-height:1.6}
+.agenda-item.past{opacity:.68}
+.agenda-item.past .agenda-date{filter:grayscale(.65)}
+.agenda-item small{color:var(--muted);font-size:.72rem;font-weight:650}
+.agenda-empty{margin:0;padding:22px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);text-align:center;line-height:1.65}
+@media(max-width:600px){
+ .agenda-page-heading{margin-bottom:24px}
+ .agenda-panel{padding:16px}
+ .agenda-item{grid-template-columns:62px minmax(0,1fr);gap:12px;padding:12px}
+ .agenda-date{min-height:66px}
+ .agenda-date .agenda-day{font-size:1.35rem}
+}
+
 /* Call-to-action and access blocks */
 .access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:0 0 clamp(42px,6vw,66px)}
 .call-card{min-width:0;margin:0;padding:clamp(25px,3vw,38px);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius-lg);background:linear-gradient(125deg,#073c83,#0878d8 72%,#0787ef);color:#fff;text-align:center;box-shadow:0 14px 34px rgba(0,92,220,.18)}
@@ -510,8 +537,14 @@ footer{background:#03050a;border-top:1px solid var(--border)}
             </section>
 
             <section id="page-agenda" class="page">
-                <div class="section-header"><h2>Calendrier & Agenda</h2></div>
-                <div class="card" id="agenda-container"></div>
+                <header class="agenda-page-heading">
+                    <span class="section-eyebrow">ORGANISATION &amp; RENDEZ-VOUS</span>
+                    <h2>Calendrier &amp; agenda</h2>
+                    <p>Retrouvez les prochaines activités et consultez l’historique des événements de Tech-Stone One.</p>
+                </header>
+                <div class="agenda-panel card" id="agenda-container" aria-live="polite">
+                    <p class="agenda-empty">Chargement du calendrier…</p>
+                </div>
             </section>
 
             <section id="page-team" class="page">
