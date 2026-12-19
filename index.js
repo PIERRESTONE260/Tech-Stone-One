@@ -65,29 +65,65 @@
                 { starts_on: '2026-04-30', title: 'Lancement Beta "FilmsAll"', description: 'Phase de test public de la plateforme.' }
             ];
 
-            /* ---------- MENU ---------- */
+            /* ---------- MENU ACCESSIBLE ---------- */
             var sidebar = document.getElementById('sidebar');
             var overlay = document.getElementById('overlay');
             var burger = document.getElementById('hamburger');
+            var drawerClose = document.getElementById('drawer-close');
+            var lastFocusedElement = null;
 
             function openSidebar() {
+                if (sidebar.classList.contains('open')) return;
+                lastFocusedElement = document.activeElement;
                 sidebar.classList.add('open');
                 overlay.classList.add('open');
                 sidebar.setAttribute('aria-hidden', 'false');
+                sidebar.removeAttribute('inert');
+                overlay.setAttribute('aria-hidden', 'false');
                 burger.setAttribute('aria-expanded', 'true');
-                document.getElementById('drawer-close').focus();
+                document.body.classList.add('menu-open');
+                drawerClose.focus();
             }
             function closeSidebar() {
+                if (!sidebar.classList.contains('open')) return;
                 sidebar.classList.remove('open');
                 overlay.classList.remove('open');
                 sidebar.setAttribute('aria-hidden', 'true');
+                sidebar.setAttribute('inert', '');
+                overlay.setAttribute('aria-hidden', 'true');
                 burger.setAttribute('aria-expanded', 'false');
+                document.body.classList.remove('menu-open');
+                if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                    lastFocusedElement.focus();
+                } else {
+                    burger.focus();
+                }
             }
             burger.addEventListener('click', openSidebar);
             overlay.addEventListener('click', closeSidebar);
-            document.getElementById('drawer-close').addEventListener('click', closeSidebar);
-            sidebar.addEventListener('click', function (e) { if (e.target.closest('a')) closeSidebar(); });
-            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSidebar(); });
+            drawerClose.addEventListener('click', closeSidebar);
+            sidebar.addEventListener('click', function (e) {
+                if (e.target.closest('a')) closeSidebar();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (!sidebar.classList.contains('open')) return;
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeSidebar();
+                } else if (e.key === 'Tab') {
+                    var focusable = sidebar.querySelectorAll('a[href], button:not([disabled]):not([hidden])');
+                    var first = focusable[0];
+                    var last = focusable[focusable.length - 1];
+                    if (e.shiftKey && document.activeElement === first) {
+                        e.preventDefault(); last.focus();
+                    } else if (!e.shiftKey && document.activeElement === last) {
+                        e.preventDefault(); first.focus();
+                    }
+                }
+            });
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 1200) closeSidebar();
+            });
 
             document.getElementById('skip-link').addEventListener('click', function (e) {
                 e.preventDefault();

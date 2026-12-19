@@ -352,52 +352,244 @@
             .hero-btn, .card { transition: none !important; }
         }
 
+
+        /* --- EN-TÊTE ET NAVIGATION : VERSION HARMONISÉE --- */
+        .top-bar {
+            height: 82px;
+            padding-inline: clamp(16px, 3.5vw, 52px);
+            gap: 18px;
+            background: rgba(4, 7, 13, .94);
+            border-bottom: 1px solid rgba(100, 157, 235, .2);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+        }
+        .logo-box { flex: 0 0 auto; gap: 12px; min-width: 0; }
+        .logo-img {
+            display: block;
+            width: 52px; height: 52px;
+            flex: 0 0 52px;
+            object-fit: contain;
+            border-radius: 8px;
+            filter: drop-shadow(0 0 10px rgba(0, 105, 255, .24));
+        }
+        .logo-box span {
+            color: #f4f7fc;
+            font-size: clamp(.84rem, 1.15vw, 1.02rem) !important;
+            font-weight: 800 !important;
+            letter-spacing: .075em !important;
+        }
+        .desktop-nav {
+            display: none;
+            align-items: center;
+            justify-content: flex-end;
+            gap: clamp(9px, .95vw, 15px) !important;
+            min-width: 0;
+        }
+        .desktop-nav a {
+            white-space: nowrap;
+            font-size: .77rem !important;
+            color: #b7c3d4;
+            padding: 10px 0;
+            border-bottom: 2px solid transparent;
+            transition: color .2s ease, border-color .2s ease;
+        }
+        .desktop-nav a:hover, .desktop-nav a.active {
+            color: #fff !important;
+            border-bottom-color: #1685ff;
+        }
+        .desktop-nav a.nav-portal {
+            color: #d8eaff;
+            font-weight: 750;
+        }
+        .desktop-nav a.nav-member {
+            padding: 9px 11px;
+            border: 1px solid rgba(67, 145, 255, .38);
+            border-radius: 9px;
+            background: rgba(0, 105, 255, .1);
+        }
+        .desktop-nav a.nav-member:hover { background: rgba(0, 105, 255, .2); }
+        .desktop-nav .system-status {
+            padding: 5px 9px;
+            font-size: .67rem;
+            white-space: nowrap;
+        }
+        .hamburger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px; height: 48px;
+            min-width: 48px;
+            padding: 10px;
+            border: 1px solid rgba(148, 163, 184, .2);
+            border-radius: 12px;
+            background: rgba(15, 25, 42, .8);
+            color: #f8fbff;
+            cursor: pointer;
+        }
+        .hamburger-lines { display: flex; flex-direction: column; gap: 6px; width: 23px; }
+        .hamburger-lines span {
+            display: block; width: 100%; height: 2.5px;
+            border-radius: 4px; background: currentColor;
+            transition: transform .22s ease, opacity .22s ease;
+        }
+        .hamburger[aria-expanded="true"] .hamburger-lines span:first-child { transform: translateY(8.5px) rotate(45deg); }
+        .hamburger[aria-expanded="true"] .hamburger-lines span:nth-child(2) { opacity: 0; }
+        .hamburger[aria-expanded="true"] .hamburger-lines span:last-child { transform: translateY(-8.5px) rotate(-45deg); }
+        .overlay {
+            z-index: 2000;
+            background: rgba(0, 4, 12, .72);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .drawer {
+            z-index: 2001;
+            right: 0;
+            width: min(370px, 88vw);
+            max-width: 88vw;
+            height: 100dvh;
+            padding: max(20px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom));
+            background: linear-gradient(160deg, #0c1628 0%, #070b13 65%);
+            border-left: 1px solid rgba(82, 151, 255, .25);
+            box-shadow: -24px 0 70px rgba(0, 0, 0, .52);
+            transform: translateX(105%);
+            right: 0;
+            transition: transform .28s ease, visibility 0s .28s;
+            visibility: hidden;
+        }
+        .drawer.open {
+            transform: translateX(0);
+            visibility: visible;
+            transition: transform .28s ease;
+        }
+        .drawer-heading {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; padding-bottom: 22px;
+            border-bottom: 1px solid rgba(148, 163, 184, .16);
+        }
+        .drawer-brand {
+            display: flex; align-items: center; gap: 10px;
+            min-width: 0; color: #f8fbff; text-decoration: none;
+            font-size: .82rem; font-weight: 850; letter-spacing: .055em;
+        }
+        .drawer-logo { width: 42px; height: 42px; object-fit: contain; flex: 0 0 42px; }
+        .drawer-close {
+            flex: 0 0 44px; width: 44px; height: 44px; margin: 0;
+            display: grid; place-items: center;
+            border: 1px solid rgba(148, 163, 184, .24);
+            border-radius: 12px; background: rgba(255,255,255,.04);
+            color: #fff; font-size: 1.1rem;
+        }
+        .drawer-caption {
+            margin: 23px 0 11px; color: #7f9bbd;
+            font-size: .66rem; font-weight: 800; letter-spacing: .14em;
+        }
+        .drawer-item {
+            display: flex; align-items: center; gap: 14px;
+            min-height: 48px; margin: 3px 0; padding: 10px 12px;
+            border: 1px solid transparent; border-radius: 11px;
+            color: #dbe6f5; font-size: .96rem; font-weight: 600;
+            text-decoration: none; background: transparent;
+            transition: background .18s ease, border-color .18s ease, color .18s ease;
+        }
+        .drawer-item i { width: 21px; color: #4da0ff; text-align: center; }
+        .drawer-item:hover, .drawer-item:focus-visible {
+            color: #fff; background: rgba(20, 111, 238, .13);
+            border-color: rgba(66, 150, 255, .22);
+        }
+        .drawer-separator { height: 1px; margin: 17px 0; background: rgba(148, 163, 184, .16); }
+        .drawer-item.drawer-special {
+            background: rgba(0, 103, 255, .09);
+            border-color: rgba(65, 145, 255, .2);
+        }
+        .drawer-footer {
+            display: flex; align-items: center; gap: 9px;
+            margin-top: 26px; padding: 15px 4px 0;
+            color: #7890ae; font-size: .72rem; letter-spacing: .035em;
+        }
+        .drawer-footer-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: #1685ff; box-shadow: 0 0 12px #1685ff;
+        }
+        body.menu-open { overflow: hidden; }
+        @media (min-width: 1200px) {
+            .desktop-nav { display: flex; }
+            .hamburger { display: none; }
+        }
+        @media (min-width: 992px) and (max-width: 1199px) {
+            .top-bar { padding-inline: 28px; }
+            .desktop-nav { display: none; }
+            .hamburger { display: inline-flex; }
+        }
+        @media (max-width: 600px) {
+            .top-bar { height: 72px; padding-inline: 15px; }
+            .logo-box { gap: 9px; }
+            .logo-img { width: 44px; height: 44px; flex-basis: 44px; }
+            .logo-box span { font-size: .78rem !important; letter-spacing: .045em !important; }
+            .hamburger { width: 46px; height: 46px; min-width: 46px; }
+            .drawer { width: min(350px, 90vw); max-width: 90vw; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .drawer, .drawer-item, .hamburger-lines span { transition: none !important; }
+        }
+
     </style>
     </head>
     <body>
 
         <a href="#main" class="skip-link" id="skip-link">Aller au contenu</a>
 
-        <div class="overlay" id="overlay"></div>
+        <div class="overlay" id="overlay" aria-hidden="true"></div>
 
-        <nav class="drawer" id="sidebar" aria-label="Menu principal" aria-hidden="true">
-            <button type="button" class="drawer-close" id="drawer-close" aria-label="Fermer le menu"><i class="fas fa-xmark"></i></button>
-            <a class="drawer-item" href="#home"><i class="fas fa-th-large"></i> Hub Services</a>
-            <a class="drawer-item" href="#news"><i class="fas fa-newspaper"></i> Actualités</a>
-            <a class="drawer-item" href="#agenda"><i class="fas fa-calendar-alt"></i> Agenda</a>
-            <a class="drawer-item" href="#team"><i class="fas fa-users"></i> L'Équipe</a>
-            <a class="drawer-item" href="#projects"><i class="fas fa-layer-group"></i> Réalisations</a>
-            <a class="drawer-item" href="#manual"><i class="fas fa-shield-halved"></i> Manuel Interne</a>
-            <a class="drawer-item" href="#contact"><i class="fas fa-paper-plane"></i> Demandes</a>
-            <a class="drawer-item" href="academy.html"><i class="fas fa-graduation-cap"></i> TS1 Academy</a>
-            <a class="drawer-item" href="Membre.html"><i class="fas fa-lock"></i> Espace membre</a>
-            <button type="button" class="drawer-item install-btn-drawer install-btn" hidden><i class="fas fa-download"></i> Installer l'application</button>
+        <nav class="drawer" id="sidebar" aria-label="Menu principal" aria-hidden="true" inert>
+            <div class="drawer-heading">
+                <a class="drawer-brand" href="#home" aria-label="TECH-STONE ONE, accueil">
+                    <img src="logo-officiel.jpg" alt="" class="drawer-logo" width="42" height="42">
+                    <span>TECH-STONE ONE</span>
+                </a>
+                <button type="button" class="drawer-close" id="drawer-close" aria-label="Fermer le menu">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <p class="drawer-caption">NAVIGATION PRINCIPALE</p>
+            <a class="drawer-item" href="#home"><i class="fas fa-house" aria-hidden="true"></i><span>Accueil</span></a>
+            <a class="drawer-item" href="#news"><i class="fas fa-newspaper" aria-hidden="true"></i><span>Actualités</span></a>
+            <a class="drawer-item" href="#agenda"><i class="fas fa-calendar-days" aria-hidden="true"></i><span>Agenda</span></a>
+            <a class="drawer-item" href="#team"><i class="fas fa-users" aria-hidden="true"></i><span>Notre équipe</span></a>
+            <a class="drawer-item" href="#projects"><i class="fas fa-layer-group" aria-hidden="true"></i><span>Nos projets</span></a>
+            <a class="drawer-item" href="#manual"><i class="fas fa-shield-halved" aria-hidden="true"></i><span>Manuel interne</span></a>
+            <a class="drawer-item" href="#contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>Contact</span></a>
+            <div class="drawer-separator"></div>
+            <p class="drawer-caption">ESPACES TECH-STONE ONE</p>
+            <a class="drawer-item drawer-special" href="academy.html"><i class="fas fa-graduation-cap" aria-hidden="true"></i><span>TECH-STONE ONE Academy</span></a>
+            <a class="drawer-item drawer-special" href="Membre.html"><i class="fas fa-lock" aria-hidden="true"></i><span>Espace membre</span></a>
+            <button type="button" class="drawer-item install-btn-drawer install-btn" hidden><i class="fas fa-download" aria-hidden="true"></i><span>Installer l'application</span></button>
+            <div class="drawer-footer"><span class="drawer-footer-dot"></span> Innovation · Technologie · Diversité</div>
         </nav>
 
         <header class="top-bar">
-            <a class="logo-box" href="#home" aria-label="Tech-Stone One, accueil">
-                <img src="logo-officiel.jpg" alt="" class="logo-img" width="45" height="45">
-                <span style="font-weight: 700; font-size: 1.1rem; letter-spacing: -0.5px;">TECH-STONE ONE</span>
+            <a class="logo-box" href="#home" aria-label="TECH-STONE ONE, accueil">
+                <img src="logo-officiel.jpg" alt="Symbole officiel TECH-STONE ONE" class="logo-img" width="48" height="48">
+                <span>TECH-STONE ONE</span>
             </a>
 
-            <nav class="desktop-nav" aria-label="Navigation">
-                <div class="system-status" id="system-status" title="Vérification du site en cours…">
-                    <div class="status-dot" id="status-dot"></div>
-                    <span id="system-latency" role="status">Site : vérification…</span>
-                </div>
-
-                <a href="#home" class="active" id="d-home">Hub</a>
+            <nav class="desktop-nav" aria-label="Navigation principale">
+                <a href="#home" class="active" id="d-home">Accueil</a>
                 <a href="#news" id="d-news">Actualités</a>
                 <a href="#agenda" id="d-agenda">Agenda</a>
                 <a href="#team" id="d-team">Équipe</a>
                 <a href="#projects" id="d-projects">Projets</a>
                 <a href="#manual" id="d-manual">Manuel</a>
                 <a href="#contact" id="d-contact">Contact</a>
-                <a href="academy.html">Academy</a>
-                <a href="Membre.html">Espace membre</a>
-                <button type="button" class="install-btn" hidden><i class="fas fa-download"></i> Installer</button>
+                <a href="academy.html" class="nav-portal">Academy</a>
+                <a href="Membre.html" class="nav-portal nav-member"><i class="fas fa-lock" aria-hidden="true"></i> Espace membre</a>
+                <div class="system-status" id="system-status" title="Vérification du site en cours…">
+                    <div class="status-dot" id="status-dot"></div>
+                    <span id="system-latency" role="status">Site : vérification…</span>
+                </div>
+                <button type="button" class="install-btn" hidden><i class="fas fa-download" aria-hidden="true"></i> Installer</button>
             </nav>
-            <button type="button" class="hamburger" id="hamburger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="sidebar"><i class="fas fa-bars-staggered"></i></button>
+            <button type="button" class="hamburger" id="hamburger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="sidebar">
+                <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
         </header>
 
         <main class="main-container" id="main">
