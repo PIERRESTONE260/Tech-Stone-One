@@ -122,8 +122,23 @@ body.menu-open{overflow:hidden}
 
 /* News and events */
 .news-img,.event-img{display:block;width:100%;object-fit:cover;border:1px solid var(--border);border-radius:12px}
-.news-img{height:170px;margin-bottom:15px}
-.news-source{color:#83bdff;font-size:.75rem;font-weight:750;text-transform:uppercase;letter-spacing:.06em}
+.news-img{height:190px;margin:0;border:0;border-radius:0;object-fit:cover}
+.news-page-heading{max-width:760px;margin:0 0 38px}
+.news-page-heading h2{margin:8px 0 10px;color:var(--text);font-size:clamp(1.8rem,4vw,2.55rem);line-height:1.15;letter-spacing:-.035em}
+.news-page-heading>p,.news-section-intro{margin:0;color:var(--muted);font-size:.96rem;line-height:1.75}
+.news-block{margin:0 0 clamp(38px,5vw,58px)}
+.news-section-heading{align-items:flex-end;margin-bottom:20px}
+.news-section-heading>div{max-width:720px}
+.news-section-heading h2{margin-top:7px}
+.news-section-intro{margin-top:8px}
+.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.news-card{overflow:hidden;min-width:0;padding:0;border-color:var(--border);background:linear-gradient(155deg,rgba(255,255,255,.05),rgba(9,14,25,.97) 72%);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.news-card:hover{transform:translateY(-3px);border-color:rgba(131,189,255,.4);box-shadow:0 14px 30px rgba(0,0,0,.18)}
+.news-card-content{padding:19px 20px 22px}
+.news-card h3,.news-card h4{margin:9px 0 8px;color:var(--text);font-size:1.08rem;line-height:1.35;font-weight:800}
+.news-card p{margin:0;color:var(--muted);line-height:1.7}
+.news-source{color:#83bdff;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.news-grid .empty-note{grid-column:1/-1;margin:0;padding:22px;border:1px dashed var(--border);border-radius:var(--radius-md);color:var(--muted)}
 .events-section{margin:0 0 clamp(42px,6vw,66px)}
 .events-heading{align-items:flex-end;margin-bottom:22px}
 .events-heading>div{max-width:720px}
@@ -205,6 +220,15 @@ footer{background:#03050a;border-top:1px solid var(--border)}
  .hero::after{background:linear-gradient(90deg,rgba(3,7,15,.93),rgba(3,7,15,.72)),linear-gradient(0deg,rgba(3,7,15,.5),rgba(3,7,15,.12))}
  .hero-content{width:min(82%,680px);margin:0 auto;padding:0;transform:none}
  .hero-img{object-position:center}
+}
+@media(max-width:991px){
+ .news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .news-grid{grid-template-columns:minmax(0,1fr);gap:15px}
+ .news-img{height:205px}
+ .news-card-content{padding:18px}
+ .news-page-heading{margin-bottom:30px}
 }
 @media(max-width:760px){
  .access-grid{grid-template-columns:minmax(0,1fr);gap:16px}
@@ -449,19 +473,40 @@ footer{background:#03050a;border-top:1px solid var(--border)}
             </section>
 
             <section id="page-news" class="page">
-                <div class="section-header"><h2>Actualités Technologiques</h2></div>
-                <div class="grid" id="google-news-container">
-                    <div class="card">
-                        <img src="https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?w=500"
-                            class="news-img" alt="Intelligence artificielle générative" loading="lazy" referrerpolicy="no-referrer">
-                        <span class="news-source">Google Cloud</span>
-                        <h4>Mise à jour Gemini AI</h4>
-                        <p class="muted-sm">Les dernières avancées en IA générative et développement d'applications.</p>
+                <header class="news-page-heading">
+                    <span class="section-eyebrow">VEILLE &amp; VIE DE L’ENTREPRISE</span>
+                    <h2>Actualités technologiques</h2>
+                    <p>Suivez les évolutions du secteur et les informations partagées par l’équipe Tech-Stone One.</p>
+                </header>
+                <section class="news-block" aria-labelledby="tech-news-title">
+                    <div class="section-header news-section-heading">
+                        <div>
+                            <span class="section-eyebrow">LE MONDE DE LA TECHNOLOGIE</span>
+                            <h2 id="tech-news-title">À suivre</h2>
+                        </div>
                     </div>
-                </div>
-
-                <div class="section-header"><h2>Nouvelles Internes</h2></div>
-                <div class="grid" id="internal-news-container"></div>
+                    <div class="news-grid" id="google-news-container">
+                        <article class="card news-card">
+                            <img src="https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?w=900&q=80"
+                                class="news-img" alt="Technologies d’intelligence artificielle" loading="lazy" referrerpolicy="no-referrer">
+                            <div class="news-card-content">
+                                <span class="news-source">Google Cloud</span>
+                                <h3>Mise à jour Gemini AI</h3>
+                                <p class="muted-sm">Les dernières avancées en IA générative et développement d’applications.</p>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+                <section class="news-block" aria-labelledby="internal-news-title">
+                    <div class="section-header news-section-heading">
+                        <div>
+                            <span class="section-eyebrow">LA VIE DE NOTRE ÉQUIPE</span>
+                            <h2 id="internal-news-title">Nouvelles internes</h2>
+                            <p class="news-section-intro">Les actualités et annonces publiées par Tech-Stone One.</p>
+                        </div>
+                    </div>
+                    <div class="news-grid" id="internal-news-container"></div>
+                </section>
             </section>
 
             <section id="page-agenda" class="page">

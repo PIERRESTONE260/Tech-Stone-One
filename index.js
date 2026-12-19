@@ -167,11 +167,11 @@
                         }
                         container.innerHTML = res.rows.map(function (n) {
                             var img = safeImage(n.image_url);
-                            return '<div class="card">' +
+                            return '<article class="card news-card">' +
                                 (img ? '<img src="' + esc(img) + '" class="news-img" alt="' + esc(n.title) + '" loading="lazy" referrerpolicy="no-referrer">' : '') +
-                                '<span class="news-source">' + esc(n.source || 'TS NEWS') + '</span>' +
-                                '<h4>' + esc(n.title) + '</h4>' +
-                                (n.description ? '<p class="muted-sm">' + esc(n.description) + '</p>' : '') + '</div>';
+                                '<div class="news-card-content"><span class="news-source">' + esc(n.source || 'TS NEWS') + '</span>' +
+                                '<h3>' + esc(n.title) + '</h3>' +
+                                (n.description ? '<p class="muted-sm">' + esc(n.description) + '</p>' : '') + '</div></article>';
                         }).join('');
                     });
             }
