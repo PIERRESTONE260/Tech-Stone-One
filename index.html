@@ -141,12 +141,22 @@ body.menu-open{overflow:hidden}
 .event-content p{margin:0;color:var(--muted);line-height:1.7}
 .event-detail{display:inline-flex;margin-top:17px;padding-top:12px;border-top:1px solid var(--border);color:#83bdff;font-size:.76rem;font-weight:750;letter-spacing:.025em}
 
-/* Call-to-action blocks */
-.call-card{margin-bottom:50px;padding:clamp(24px,4vw,38px);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius-lg);background:linear-gradient(125deg,#073c83,#0878d8 72%,#0787ef);color:#fff;text-align:center;box-shadow:0 14px 34px rgba(0,92,220,.18)}
-.call-card.recruit{background:linear-gradient(125deg,#071a35,#064da8 72%,#0878ff);border-color:rgba(100,170,255,.28)}
+/* Call-to-action and access blocks */
+.access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:0 0 clamp(42px,6vw,66px)}
+.call-card{min-width:0;margin:0;padding:clamp(25px,3vw,38px);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius-lg);background:linear-gradient(125deg,#073c83,#0878d8 72%,#0787ef);color:#fff;text-align:center;box-shadow:0 14px 34px rgba(0,92,220,.18)}
+.call-card.recruit{background:linear-gradient(145deg,#071a35,#064da8 72%,#0878ff);border-color:rgba(100,170,255,.28)}
+.access-card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:360px}
+.access-brand{display:flex;flex-direction:column;align-items:center;gap:13px;margin-bottom:18px}
+.access-logo{width:82px;height:82px;object-fit:contain;border:2px solid rgba(255,255,255,.7);border-radius:50%;background:#fff;padding:4px}
+.access-eyebrow{color:#d4e8ff;font-size:.7rem;font-weight:850;letter-spacing:.13em}
+.access-card h2{margin:0 0 12px;color:#fff;font-size:clamp(1.35rem,2vw,1.75rem);line-height:1.25}
+.access-card p{max-width:440px;margin:0;color:rgba(255,255,255,.82);line-height:1.75}
+.access-icon{display:grid;place-items:center;width:68px;height:68px;margin-bottom:18px;border:1px solid rgba(255,255,255,.3);border-radius:20px;background:rgba(255,255,255,.1);font-size:1.8rem}
+.access-card .btn-teams{margin-top:24px}
 .btn-teams{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;padding:12px 25px;border-radius:12px;background:#fff;color:#07549a;text-decoration:none;font-weight:750;transition:transform .2s,box-shadow .2s}
 .btn-teams:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.2)}
-.btn-teams.green{margin-top:0;border:1px solid rgba(255,255,255,.65);background:#07111f;color:#fff}
+.btn-teams:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.btn-teams.green{margin-top:24px;border:1px solid rgba(255,255,255,.65);background:#07111f;color:#fff}
 
 /* Team */
 .filter-team{display:flex;gap:10px;margin-bottom:25px;padding-bottom:10px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:rgba(96,165,250,.45) transparent}
@@ -195,6 +205,10 @@ footer{background:#03050a;border-top:1px solid var(--border)}
  .hero::after{background:linear-gradient(90deg,rgba(3,7,15,.93),rgba(3,7,15,.72)),linear-gradient(0deg,rgba(3,7,15,.5),rgba(3,7,15,.12))}
  .hero-content{width:min(82%,680px);margin:0 auto;padding:0;transform:none}
  .hero-img{object-position:center}
+}
+@media(max-width:760px){
+ .access-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+ .access-card{min-height:0;padding:30px 22px}
 }
 @media(max-width:760px){
  .events-grid{grid-template-columns:minmax(0,1fr);gap:16px}
@@ -410,22 +424,27 @@ footer{background:#03050a;border-top:1px solid var(--border)}
                     </div>
                 </section>
 
-                <div class="call-card recruit">
-                    <img src="logo-officiel.jpg" alt="Logo Tech-Stone One"
-                        style="width:90px; height:90px; border-radius:50%; border:3px solid white; margin-bottom:15px;">
-                    <div>
+                <div class="access-grid" aria-label="Accès et services Tech-Stone One">
+                    <article class="call-card recruit access-card">
+                        <div class="access-brand">
+                            <img src="logo-officiel.jpg" alt="Logo officiel Tech-Stone One" class="access-logo">
+                            <span class="access-eyebrow">REJOINDRE NOTRE ÉQUIPE</span>
+                        </div>
+                        <h2>Construisons l’avenir ensemble</h2>
+                        <p>Vous souhaitez rejoindre Tech-Stone One et contribuer à nos projets ? Présentez votre candidature depuis notre espace dédié.</p>
                         <a href="https://ts1-candidature.netlify.app" class="btn-teams green" target="_blank" rel="noopener noreferrer">
-                            <i class="fas fa-user-plus"></i> Déposer votre candidature
+                            <i class="fas fa-user-plus" aria-hidden="true"></i> Déposer votre candidature
                         </a>
-                    </div>
-                </div>
-                <div class="call-card">
-                    <i class="fas fa-users-gear" style="font-size: 2.5rem; margin-bottom: 15px;" aria-hidden="true"></i>
-                    <h2>Espace Membre</h2>
-                    <p>Réunions d'équipe, manuel opérationnel et formations : l'accès est réservé aux membres connectés.</p>
-                    <a href="Membre.html" class="btn-teams">
-                        <i class="fas fa-lock"></i> Accéder à l'espace membre
-                    </a>
+                    </article>
+                    <article class="call-card access-card member-access">
+                        <div class="access-icon" aria-hidden="true"><i class="fas fa-users-gear"></i></div>
+                        <span class="access-eyebrow">ESPACE PRIVÉ</span>
+                        <h2>Espace membre</h2>
+                        <p>Retrouvez les réunions d’équipe, le manuel opérationnel et les formations. Cet espace est réservé aux membres autorisés.</p>
+                        <a href="Membre.html" class="btn-teams">
+                            <i class="fas fa-lock" aria-hidden="true"></i> Accéder à l’espace membre
+                        </a>
+                    </article>
                 </div>
             </section>
 
