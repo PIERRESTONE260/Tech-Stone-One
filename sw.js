@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ts1-v7';
-const RUNTIME_CACHE = 'ts1-runtime-v7';
+const CACHE_NAME = 'ts1-v8';
+const RUNTIME_CACHE = 'ts1-runtime-v8';
 
 const ICON_ASSETS = [
-    './Tech-StoneOne.png',
-    './Tech-StoneOne.png',
+    './logo-officiel.jpg',
+    './logo-officiel.jpg',
     
     
     
