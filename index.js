@@ -281,6 +281,44 @@
 
                         if (Array.isArray(data.agenda)) renderAgenda(data.agenda);
 
+                        if (Array.isArray(data.expertises)) {
+                            var expertiseBox = document.querySelector('.expertise-grid');
+                            if (expertiseBox) expertiseBox.innerHTML = data.expertises.map(function (item, i) {
+                                return '<article class="card expertise-card"><div class="expertise-card-top">' +
+                                    '<span class="expertise-icon"><i class="fas ' + esc(item.icon || 'fa-code') + '" aria-hidden="true"></i></span>' +
+                                    '<span class="expertise-index">' + String(i + 1).padStart(2, '0') + '</span></div>' +
+                                    '<h3>' + esc(item.title || '') + '</h3><p class="muted">' + esc(item.description || '') + '</p>' +
+                                    '<span class="expertise-line" aria-hidden="true"></span></article>';
+                            }).join('');
+                        }
+
+                        if (Array.isArray(data.events)) {
+                            var eventsBox = document.querySelector('.events-grid');
+                            if (eventsBox) eventsBox.innerHTML = data.events.map(function (item) {
+                                var photo = safeImage(item.image_url);
+                                return '<article class="card event-card">' +
+                                    (photo ? '<div class="event-media"><img src="' + esc(photo) + '" class="event-img" alt="' + esc(item.title || 'Événement') + '" loading="lazy">' +
+                                    '<span class="event-category">' + esc(item.badge || 'ÉVÉNEMENT') + '</span></div>' : '') +
+                                    '<div class="event-content"><h3>' + esc(item.title || '') + '</h3>' +
+                                    '<p class="muted-sm">' + esc(item.description || '') + '</p>' +
+                                    (item.detail ? '<span class="event-detail">' + esc(item.detail) + '</span>' : '') +
+                                    '</div></article>';
+                            }).join('');
+                        }
+
+                        if (data.live && typeof data.live === 'object') {
+                            var live = data.live;
+                            var hero = document.querySelector('.hero-content');
+                            if (hero) {
+                                var kicker = hero.querySelector('.hero-kicker');
+                                var heading = hero.querySelector('h1');
+                                var paragraph = hero.querySelector('p');
+                                if (kicker && live.kicker) kicker.textContent = live.kicker;
+                                if (heading && live.title) heading.textContent = live.title;
+                                if (paragraph && live.description) paragraph.textContent = live.description;
+                            }
+                        }
+
                         if (Array.isArray(data.team)) {
                             var teamBox = document.getElementById('team-list');
                             if (teamBox) {
