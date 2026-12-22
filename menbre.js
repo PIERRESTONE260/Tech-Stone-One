@@ -81,6 +81,68 @@
         return view;
     }
 
+    async function projectWorkspaceView(user) {
+        const sb = TS1.sb;
+        const membershipResult = await sb.from('project_memberships').select('project_key,role').eq('user_id', user.id);
+        if (membershipResult.error) return section('Espace de travail des projets', emptyBox('Impossible de charger vos projets pour le moment.'));
+        const memberships = membershipResult.data || [];
+        if (!memberships.length) return section('Espace de travail des projets', emptyBox('Aucun projet ne vous a encore été attribué. La direction pourra vous ajouter à un espace de projet.'));
+        const central = await sb.from('site_content').select('content').eq('id', 'main').maybeSingle();
+        const projects = central.data && central.data.content && Array.isArray(central.data.content.projects) ? central.data.content.projects : [];
+        const cards = await Promise.all(memberships.map(async membership => {
+            const project = projects.find(p => String(p.id) === String(membership.project_key)) || { id: membership.project_key, title: 'Projet ' + membership.project_key, description: '' };
+            const [tasksResult, messagesResult] = await Promise.all([
+                sb.from('project_tasks').select('*').eq('project_key', membership.project_key).order('created_at', { ascending: false }),
+                sb.from('project_messages').select('id,user_id,body,created_at').eq('project_key', membership.project_key).order('created_at', { ascending: true }).limit(40)
+            ]);
+            const tasks = tasksResult.data || [];
+            const messages = messagesResult.data || [];
+            const taskList = tasks.length ? el('div', { class: 'workspace-task-list' }, tasks.map(task => {
+                const status = el('select', { class: 'workspace-task-status', value: task.status },
+                    el('option', { value: 'todo', text: 'À faire' }), el('option', { value: 'in_progress', text: 'En cours' }),
+                    el('option', { value: 'blocked', text: 'Bloquée' }), el('option', { value: 'done', text: 'Terminée' }));
+                status.disabled = task.assigned_to !== user.id;
+                status.onchange = async () => {
+                    const result = await sb.from('project_tasks').update({ status: status.value, updated_at: new Date().toISOString() }).eq('id', task.id);
+                    if (result.error) { toast('Mise à jour impossible : ' + result.error.message, 'err'); status.value = task.status; }
+                    else { task.status = status.value; toast('État de la tâche mis à jour.', 'ok'); }
+                };
+                return el('article', { class: 'workspace-task' },
+                    el('div', {}, el('strong', { text: task.title }), task.description ? el('p', { class: 'dim', text: task.description }) : null,
+                        task.due_date ? el('small', { text: 'Échéance : ' + fmtDate(task.due_date) }) : null), status);
+            })) : emptyBox('Aucune tâche attribuée pour le moment.');
+            const discussion = el('div', { class: 'workspace-discussion' },
+                messages.length ? messages.map(message => el('article', { class: 'workspace-message' },
+                    el('small', { text: message.user_id === user.id ? 'Vous' : 'Membre du projet' }),
+                    el('p', { text: message.body }), el('time', { text: fmtDate(message.created_at) }
+                ))) : emptyBox('Aucun échange pour le moment.'));
+            const messageInput = el('textarea', { rows: 2, placeholder: 'Écrire un message à l’équipe…', maxlength: '5000' });
+            const send = el('button', { type: 'button', class: 'btn primary', text: 'Envoyer' });
+            send.onclick = async () => {
+                const body = messageInput.value.trim();
+                if (!body) return;
+                send.disabled = true;
+                const result = await sb.from('project_messages').insert({ project_key: membership.project_key, user_id: user.id, body });
+                send.disabled = false;
+                if (result.error) { toast('Message non envoyé : ' + result.error.message, 'err'); return; }
+                messageInput.value = '';
+                toast('Message envoyé à l’équipe.', 'ok');
+                const updated = await sb.from('project_messages').select('id,user_id,body,created_at').eq('project_key', membership.project_key).order('created_at', { ascending: true }).limit(40);
+                if (!updated.error) discussion.replaceChildren(...updated.data.map(message => el('article', { class: 'workspace-message' }, el('small', { text: message.user_id === user.id ? 'Vous' : 'Membre du projet' }), el('p', { text: message.body }), el('time', { text: fmtDate(message.created_at) }))));
+            };
+            return el('article', { class: 'workspace-project-card' },
+                el('header', {}, el('div', {}, el('span', { class: 'eyebrow', text: 'ESPACE PROJET' }), el('h3', { text: project.title }), project.description ? el('p', { class: 'dim', text: project.description }) : null),
+                    el('span', { class: 'badge info', text: membership.role === 'lead' ? 'Responsable' : 'Membre' })),
+                el('div', { class: 'workspace-columns' },
+                    el('section', { class: 'workspace-subpanel' }, el('h4', { text: 'Tâches de l’équipe' }), taskList),
+                    el('section', { class: 'workspace-subpanel' }, el('h4', { text: 'Discussion du projet' }), discussion,
+                        el('div', { class: 'workspace-composer' }, messageInput, send))
+                )
+            );
+        }));
+        return section('Espace de travail des projets', el('div', { class: 'workspace-project-list' }, cards));
+    }
+
     function videosView(videos) {
         if (!videos.length) return emptyBox('Aucun replay disponible pour le moment.');
         return el('div', { class: 'videos' }, videos.map(v => {
@@ -137,12 +199,13 @@
         const content = el('main', { class: 'wrap', id: 'main' }, el('p', { class: 'dim', text: 'Chargement…' }));
         app.replaceChildren(header, content);
 
-        const [live, links, manual, videos, stats] = await Promise.all([
+        const [live, links, manual, videos, stats, projectWorkspace] = await Promise.all([
             sb.from('academy_live').select('*').eq('id', 1).maybeSingle(),
             sb.from('internal_links').select('*').order('position'),
             sb.from('manual_sections').select('*').order('position'),
             sb.from('academy_videos').select('*').eq('published', true).order('recorded_on', { ascending: false }),
-            sb.from('academy_stats').select('*').order('position')
+            sb.from('academy_stats').select('*').order('position'),
+            projectWorkspaceView(user)
         ]);
 
         [live, links, manual, videos, stats].forEach(r => { if (r.error) toast('Chargement partiel : ' + r.error.message, 'err'); });
@@ -157,6 +220,7 @@
             hello,
             liveView(live.data),
             section('Liens de réunion & collaboration', linksView(links.data || [])),
+            projectWorkspace,
             section('Manuel opérationnel, IoT & Leadership', manualView(manual.data || [], user)),
             section('TS1 Academy • Replays & Formations (Code, IoT, Design)', videosView(videos.data || [])),
             statsView(stats.data || []));
