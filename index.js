@@ -477,5 +477,7 @@
 
             filterTeam('all');
             loadCentralSiteContent();
+            // Actualise les pages déjà ouvertes après une publication faite depuis l'administration.
+            window.setInterval(loadCentralSiteContent, 15000);
             route();
         })();
