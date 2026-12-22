@@ -224,14 +224,14 @@
                 var img = safeImage(p.image_url);
                 var live = safeHttps(p.live_url);
                 var src = safeHttps(p.source_url);
-                return '<div class="card">' +
-                    (img ? '<img src="' + esc(img) + '" style="width:100%; border-radius:12px; margin-bottom:15px;" alt="Capture de ' + esc(p.title) + '" loading="lazy" referrerpolicy="no-referrer">' : '') +
-                    '<h3>' + esc(p.title) + '</h3>' +
+                return '<article class="card project-card">' +
+                    (img ? '<div class="project-media"><img src="' + esc(img) + '" class="project-image" alt="Aperçu du projet ' + esc(p.title) + '" loading="lazy" referrerpolicy="no-referrer"></div>' : '') +
+                    '<div class="project-content"><h3>' + esc(p.title) + '</h3>' +
                     (p.description ? '<p class="muted-sm">' + esc(p.description) + '</p>' : '') +
                     '<div class="project-actions">' +
-                    (live ? '<a href="' + esc(live) + '" class="btn-mini" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt"></i> Live</a>' : '<span></span>') +
-                    (src ? '<a href="' + esc(src) + '" style="color:var(--text-dim);" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> Source</a>' : '') +
-                    '</div></div>';
+                    (live ? '<a href="' + esc(live) + '" class="btn-mini" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Voir le projet</a>' : '') +
+                    (src ? '<a href="' + esc(src) + '" class="project-source" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> Code source</a>' : '') +
+                    '</div></div></article>';
             }
 
             function loadProjects() {
@@ -240,9 +240,9 @@
                 loadOnce('projects', 'projects?select=title,description,image_url,live_url,source_url&order=created_at.desc&limit=60', null)
                     .then(function (res) {
                         if (!res.live) return;
-                        grid.innerHTML = res.rows.length
-                            ? res.rows.map(projectCard).join('')
-                            : '<p class="empty-note">Aucune réalisation publiée pour le moment.</p>';
+                        if (res.rows.length) {
+                            grid.innerHTML = res.rows.map(projectCard).join('');
+                        }
                     });
             }
 
