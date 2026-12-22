@@ -306,8 +306,8 @@
                             }).join('');
                         }
 
-                        if (data.live && typeof data.live === 'object') {
-                            var live = data.live;
+                        if (data.siteSettings && typeof data.siteSettings === 'object') {
+                            var live = data.siteSettings;
                             var hero = document.querySelector('.hero-content');
                             if (hero) {
                                 var kicker = hero.querySelector('.hero-kicker');
