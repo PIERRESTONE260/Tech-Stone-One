@@ -53,14 +53,41 @@
     try { return JSON.parse(saved); } catch (e) { return defaultData; }
   }
 
+  let saveQueue = Promise.resolve();
+
   function saveAppData(data) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     window.dispatchEvent(new Event('ts1_data_updated'));
+    const snapshot = JSON.parse(JSON.stringify(data));
+    saveQueue = saveQueue.then(async () => {
+      const { error } = await TS1.sb.from('site_content').upsert({
+        id: 'main',
+        content: snapshot,
+        updated_at: new Date().toISOString(),
+        updated_by: TS1.sb.auth.getUser().then(({ data }) => data.user && data.user.id)
+      }, { onConflict: 'id' });
+      if (error) {
+        toast('Échec de synchronisation Supabase : ' + error.message, 'err');
+        throw error;
+      }
+      toast('Contenu enregistré dans la base centrale.', 'ok');
+    }).catch(error => {
+      console.error('TS1 site content sync:', error);
+    });
+    return saveQueue;
   }
 
   async function adminView({ profile, user }) {
     TS1.idleLogout(30);
     let appData = getAppData();
+    const { data: remote, error: remoteError } = await TS1.sb
+      .from('site_content').select('content').eq('id', 'main').maybeSingle();
+    if (remoteError) {
+      toast('Lecture du contenu central impossible : ' + remoteError.message, 'err');
+    } else if (remote && remote.content && Object.keys(remote.content).length) {
+      appData = remote.content;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
 
     const tabs = [
       { id: 'live', label: '🔴 Direct Academy' },
