@@ -54,25 +54,29 @@
   }
 
   let saveQueue = Promise.resolve();
+  let persistedSnapshot = null;
 
   function saveAppData(data) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     window.dispatchEvent(new Event('ts1_data_updated'));
     const snapshot = JSON.parse(JSON.stringify(data));
+    const changedKeys = Object.keys(snapshot).filter(key =>
+      !persistedSnapshot || JSON.stringify(snapshot[key]) !== JSON.stringify(persistedSnapshot[key])
+    );
     saveQueue = saveQueue.then(async () => {
+      const { data: current } = await TS1.sb.from('site_content').select('content').eq('id', 'main').maybeSingle();
+      const merged = Object.assign({}, current && current.content || {});
+      changedKeys.forEach(key => { merged[key] = snapshot[key]; });
       const { data: authData } = await TS1.sb.auth.getUser();
       const { error } = await TS1.sb.from('site_content').upsert({
-        id: 'main',
-        content: snapshot,
-        updated_at: new Date().toISOString(),
+        id: 'main', content: merged, updated_at: new Date().toISOString(),
         updated_by: authData.user ? authData.user.id : null
       }, { onConflict: 'id' });
-      if (error) {
-        toast('Échec de synchronisation Supabase : ' + error.message, 'err');
-        throw error;
-      }
-      toast('Contenu enregistré dans la base centrale.', 'ok');
+      if (error) throw error;
+      persistedSnapshot = JSON.parse(JSON.stringify(data));
+      toast('Rubrique enregistrée dans la base centrale.', 'ok');
     }).catch(error => {
+      toast('Échec de synchronisation Supabase : ' + error.message, 'err');
       console.error('TS1 site content sync:', error);
     });
     return saveQueue;
@@ -86,9 +90,10 @@
     if (remoteError) {
       toast('Lecture du contenu central impossible : ' + remoteError.message, 'err');
     } else if (remote && remote.content && Object.keys(remote.content).length) {
-      appData = remote.content;
+      appData = Object.assign(getAppData(), remote.content);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
     }
+    persistedSnapshot = JSON.parse(JSON.stringify(appData));
 
     const tabs = [
       { id: 'live', label: '🔴 Direct Academy' },
