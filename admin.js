@@ -191,9 +191,23 @@
         const members = (appData.team || []).filter(m => m.active !== false);
         const agenda = appData.agenda || [];
         const metric = (icon, label, value, note) => el('article', { class: 'metric-card' }, el('div', { class: 'metric-icon' }, el('i', { class: 'fa-solid ' + icon })), el('span', { text: label }), el('strong', { text: String(value) }), el('small', { text: note }));
+        const progressDisplays = [];
         const projectRows = projects.slice(0, 5).map(p => {
           const progress = Math.max(0, Math.min(100, Number(p.progress || 0)));
-          return el('article', { class: 'overview-project' }, el('div', { class: 'overview-project-top' }, el('strong', { text: p.title || 'Projet sans titre' }), el('span', { class: 'project-status', text: p.status === 'completed' ? 'Terminé' : p.status === 'blocked' ? 'Bloqué' : p.status === 'in_progress' ? 'En cours' : 'À planifier' })), el('div', { class: 'progress-track' }, el('span', { style: 'width:' + progress + '%' })), el('div', { class: 'overview-project-foot' }, el('span', { text: p.owner || 'Responsable à désigner' }), el('b', { text: progress + '%' })));
+          const bar = el('span', { style: 'width:' + progress + '%' });
+          const percent = el('b', { text: progress + '%' });
+          progressDisplays.push({ id: String(p.id), bar, percent, fallback: progress });
+          return el('article', { class: 'overview-project' }, el('div', { class: 'overview-project-top' }, el('strong', { text: p.title || 'Projet sans titre' }), el('span', { class: 'project-status', text: p.status === 'completed' ? 'Terminé' : p.status === 'blocked' ? 'Bloqué' : p.status === 'in_progress' ? 'En cours' : 'À planifier' })), el('div', { class: 'progress-track' }, bar), el('div', { class: 'overview-project-foot' }, el('span', { text: p.owner || 'Responsable à désigner' }), percent));
+        });
+        if (progressDisplays.length) TS1.sb.from('project_tasks').select('project_key,status').in('project_key', progressDisplays.map(x => x.id)).then(({ data, error }) => {
+          if (error || !data) return;
+          progressDisplays.forEach(display => {
+            const tasks = data.filter(task => task.project_key === display.id);
+            if (!tasks.length) return;
+            const value = Math.round(tasks.filter(task => task.status === 'done').length / tasks.length * 100);
+            display.bar.style.width = value + '%';
+            display.percent.textContent = value + '% · ' + tasks.filter(task => task.status === 'done').length + '/' + tasks.length + ' tâches';
+          });
         });
         const view = el('section', { class: 'overview-page' },
           el('div', { class: 'overview-welcome' }, el('div', {}, el('span', { class: 'eyebrow', text: 'ESPACE DE DIRECTION' }), el('h2', { text: 'Bienvenue dans votre centre de pilotage' }), el('p', { text: 'Une vue synthétique des activités et des outils de TECH-STONE ONE.' })), el('a', { class: 'btn primary', href: 'index.html', target: '_blank' }, el('i', { class: 'fa-solid fa-arrow-up-right-from-square' }), el('span', { text: 'Voir le site officiel' }))),
