@@ -241,7 +241,15 @@
                     .then(function (res) {
                         if (!res.live) return;
                         if (res.rows.length) {
-                            grid.innerHTML = res.rows.map(projectCard).join('');
+                            var featured = Array.from(grid.querySelectorAll('[data-featured="true"]'));
+                            var featuredTitles = featured.map(function (el) {
+                                return (el.getAttribute('data-project-title') || '').trim().toLowerCase();
+                            });
+                            var featuredMarkup = featured.map(function (el) { return el.outerHTML; }).join('');
+                            var additional = res.rows.filter(function (project) {
+                                return featuredTitles.indexOf(String(project.title || '').trim().toLowerCase()) === -1;
+                            });
+                            grid.innerHTML = featuredMarkup + additional.map(projectCard).join('');
                         }
                     });
             }
