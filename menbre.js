@@ -65,6 +65,24 @@
     }
 
     async function start({ profile, user }) {
+        if (profile.admin_access) {
+            const choice = el('main', { class: 'wrap role-choice' },
+                el('section', { class: 'panel stack' },
+                    el('div', { class: 'brand' },
+                        el('img', { src: 'logo-officiel.png', alt: 'Tech-Stone One', width: '42', height: '42' }),
+                        el('strong', { text: 'TECH-STONE ONE · Accès direction' })),
+                    el('h1', { text: 'Bienvenue ' + (profile.full_name || user.email) }),
+                    el('p', { class: 'dim', text: 'Choisissez votre espace de travail.' }),
+                    el('button', { type: 'button', class: 'btn primary', text: 'Entrer dans l’espace membre', onclick: () => renderWorkspace({ profile, user }) }),
+                    el('a', { class: 'btn', href: 'Admin.html', text: 'Ouvrir la page Administrateur' })
+                ));
+            app.replaceChildren(choice);
+            return;
+        }
+        renderWorkspace({ profile, user });
+    }
+
+    async function renderWorkspace({ profile, user }) {
         TS1.idleLogout(60);
         const sb = TS1.sb;
 
