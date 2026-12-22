@@ -9,6 +9,7 @@
 
   function getAppData() {
     const defaultData = {
+      siteSettings: { kicker: 'TECHNOLOGIE · INNOVATION · DIVERSITÉ', title: 'Construire aujourd’hui les solutions de demain.', description: 'TECH-STONE ONE réunit la technologie, la créativité et le partage des compétences pour faire avancer les idées.' },
       live: { 
         active: true, 
         title: 'Session Live Academy', 
@@ -99,6 +100,7 @@
     persistedSnapshot = JSON.parse(JSON.stringify(appData));
 
     const tabs = [
+      { id: 'siteSettings', label: '🌐 Accueil & identité du site' },
       { id: 'live', label: '🔴 Direct Academy' },
       { id: 'videos', label: '📺 Replays & Formations' },
       { id: 'expertises', label: '⚙️ Domaines d\'Expertise' },
@@ -163,8 +165,27 @@
     function loadTabData(id) {
       appData = getAppData();
 
+      // 0. ACCUEIL & IDENTITÉ DU SITE
+      if (id === 'siteSettings') {
+        const data = appData.siteSettings || {};
+        const kickerIn = el('input', { type: 'text', value: data.kicker || '', maxlength: 160 });
+        const titleIn = el('input', { type: 'text', value: data.title || '', maxlength: 180 });
+        const descIn = el('textarea', { rows: 4, maxlength: 800 }, data.description || '');
+        const form = el('form', { class: 'stack panel' },
+          el('h2', { text: 'Contenu principal de la page d’accueil' }),
+          TS1.field('Texte de sur-titre', kickerIn), TS1.field('Titre principal', titleIn),
+          TS1.field('Description', descIn),
+          el('button', { type: 'submit', class: 'btn primary', text: 'Enregistrer et publier' })
+        );
+        form.onsubmit = e => {
+          e.preventDefault();
+          appData.siteSettings = { kicker: kickerIn.value.trim(), title: titleIn.value.trim(), description: descIn.value.trim() };
+          saveAppData(appData);
+        };
+        mainContent.replaceChildren(form);
+      }
       // 1. DIRECT ACADEMY
-      if (id === 'live') {
+      else if (id === 'live') {
         const data = appData.live;
         const activeChk = el('input', { type: 'checkbox', checked: data.active });
         const titleIn = el('input', { type: 'text', value: data.title || '', maxlength: 150 });
