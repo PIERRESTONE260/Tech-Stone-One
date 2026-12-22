@@ -60,11 +60,12 @@
     window.dispatchEvent(new Event('ts1_data_updated'));
     const snapshot = JSON.parse(JSON.stringify(data));
     saveQueue = saveQueue.then(async () => {
+      const { data: authData } = await TS1.sb.auth.getUser();
       const { error } = await TS1.sb.from('site_content').upsert({
         id: 'main',
         content: snapshot,
         updated_at: new Date().toISOString(),
-        updated_by: TS1.sb.auth.getUser().then(({ data }) => data.user && data.user.id)
+        updated_by: authData.user ? authData.user.id : null
       }, { onConflict: 'id' });
       if (error) {
         toast('Échec de synchronisation Supabase : ' + error.message, 'err');
