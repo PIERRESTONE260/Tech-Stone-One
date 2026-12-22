@@ -369,6 +369,9 @@
         const rows = items.map(p => el('tr', {},
           el('td', { 'data-label': 'Titre', text: p.title }),
           el('td', { 'data-label': 'Description', text: p.description || '-' }),
+          el('td', { 'data-label': 'État', text: p.status === 'completed' ? 'Terminé' : p.status === 'blocked' ? 'Bloqué' : p.status === 'in_progress' ? 'En cours' : 'Planifié' }),
+          el('td', { 'data-label': 'Progression', text: Math.max(0, Math.min(100, Number(p.progress || 0))) + '%' }),
+          el('td', { 'data-label': 'Responsable', text: p.owner || '—' }),
           el('td', { 'data-label': 'Live URL', text: p.live_url || '-' }),
           el('td', { 'data-label': 'Actions', class: 'actions' },
             el('button', { type: 'button', class: 'btn ghost sm', text: 'Modifier', onclick: () => openProjectModal(p) }),
@@ -378,7 +381,7 @@
 
         const table = el('div', { class: 'table-wrap' },
           el('table', {},
-            el('thead', {}, el('tr', {}, el('th', { text: 'Titre' }), el('th', { text: 'Description' }), el('th', { text: 'Live URL' }), el('th', { text: 'Actions' }))),
+            el('thead', {}, el('tr', {}, el('th', { text: 'Titre' }), el('th', { text: 'Description' }), el('th', { text: 'État' }), el('th', { text: 'Progression' }), el('th', { text: 'Responsable' }), el('th', { text: 'Live URL' }), el('th', { text: 'Actions' }))),
             el('tbody', {}, rows.length ? rows : el('tr', {}, el('td', { colspan: '4', class: 'empty', text: 'Aucun projet.' })))
           )
         );
@@ -659,14 +662,18 @@
       const imageIn = el('input', { type: 'text', value: item ? item.image_url || '' : '', placeholder: 'projets/mon-projet.png ou URL HTTPS' });
       const liveIn = el('input', { type: 'url', value: item ? item.live_url || '' : '', placeholder: 'https://...' });
       const sourceIn = el('input', { type: 'url', value: item ? item.source_url || '' : '', placeholder: 'https://github.com/...' });
+      const statusIn = el('select', { value: item ? item.status || 'in_progress' : 'planned' }, el('option', { value: 'planned', text: 'Planifié' }), el('option', { value: 'in_progress', text: 'En cours' }), el('option', { value: 'blocked', text: 'Bloqué' }), el('option', { value: 'completed', text: 'Terminé' }));
+      const progressIn = el('input', { type: 'number', min: '0', max: '100', value: item ? Number(item.progress || 0) : 0 });
+      const ownerIn = el('input', { type: 'text', value: item ? item.owner || '' : '', placeholder: 'Responsable du projet' });
       const form = el('form', { class: 'stack' }, TS1.field('Titre', titleIn), TS1.field('Description', descIn),
         TS1.field('Image (chemin ou URL HTTPS)', imageIn), TS1.field('Lien du projet', liveIn),
-        TS1.field('Code source', sourceIn), el('button', { type: 'submit', class: 'btn primary', text: 'Enregistrer' }));
+        TS1.field('Code source', sourceIn), TS1.field('État du projet', statusIn), TS1.field('Progression estimée (%)', progressIn), TS1.field('Responsable', ownerIn),
+        el('p', { class: 'dim', text: 'Progression déclarée manuellement par la direction. Elle ne mesure pas encore automatiquement les tâches.' }), el('button', { type: 'submit', class: 'btn primary', text: 'Enregistrer' }));
       let dlg;
       form.onsubmit = e => {
         e.preventDefault(); appData = getAppData();
         const payload = { id: item ? item.id : 'p_' + Date.now(), title: titleIn.value.trim(),
-          description: descIn.value.trim(), image_url: imageIn.value.trim(), live_url: liveIn.value.trim(), source_url: sourceIn.value.trim() };
+          description: descIn.value.trim(), image_url: imageIn.value.trim(), live_url: liveIn.value.trim(), source_url: sourceIn.value.trim(), status: statusIn.value, progress: Math.max(0, Math.min(100, Number(progressIn.value || 0))), owner: ownerIn.value.trim() };
         if (item) appData.projects = appData.projects.map(x => x.id === item.id ? payload : x);
         else appData.projects.unshift(payload);
         saveAppData(appData); dlg.close(); loadTabData('projects');
