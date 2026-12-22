@@ -253,3 +253,18 @@ dialog::backdrop{background:rgba(0,5,14,.78);backdrop-filter:blur(5px)}
 .workspace-admin-section .stack{padding:0;border:0;background:transparent;box-shadow:none;max-width:none;margin-bottom:15px}
 .workspace-admin-section .stack .field{margin-bottom:8px}
 @media(max-width:700px){.project-admin-workspace{min-width:0;width:100%}.workspace-admin-add{grid-template-columns:1fr}.workspace-admin-row{align-items:flex-start}.project-admin-summary{padding:12px}}
+
+
+/* Project deliverables and executive reports */
+.workspace-files-panel{grid-column:1/-1}
+.workspace-file-list{display:flex;flex-direction:column;gap:7px}
+.workspace-file-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid rgba(130,163,207,.13);border-radius:9px;background:rgba(255,255,255,.025)}
+.workspace-file-row>span{min-width:0;display:flex;flex-direction:column;gap:4px}
+.workspace-file-row>span i{color:#7dbaff;margin-right:7px}
+.workspace-file-row strong{font-size:.75rem;overflow-wrap:anywhere}
+.workspace-file-row small{font-size:.64rem;color:var(--text-dim)}
+.project-admin-report{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.project-report-metric{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid rgba(130,163,207,.15);border-radius:10px;background:rgba(255,255,255,.025)}
+.project-report-metric span{font-size:.66rem;color:#9db0c9}
+.project-report-metric strong{font-size:1.25rem;color:#f2f7ff}
+@media(max-width:700px){.workspace-files-panel{grid-column:auto}.workspace-file-row{align-items:flex-start;flex-direction:column}.workspace-file-row .btn{width:100%}.project-admin-report{grid-template-columns:repeat(2,minmax(0,1fr))}}
