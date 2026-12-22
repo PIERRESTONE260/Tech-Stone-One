@@ -573,23 +573,22 @@
       const titleIn = el('input', { type: 'text', required: true, value: item ? item.title : '' });
       const badgeIn = el('input', { type: 'text', value: item ? item.badge || '' : '' });
       const descIn = el('textarea', { rows: 2 }, item ? item.description || '' : '');
-      const form = el('form', { class: 'stack' },
-        TS1.field('Titre', titleIn), TS1.field('Badge', badgeIn), TS1.field('Description', descIn),
-        el('button', { type: 'submit', class: 'btn primary', text: 'Enregistrer' })
-      );
+      const imageIn = el('input', { type: 'text', value: item ? item.image_url || '' : '', placeholder: 'Chemin image/ ou URL HTTPS' });
+      const detailIn = el('input', { type: 'text', value: item ? item.detail || '' : '' });
+      const form = el('form', { class: 'stack' }, TS1.field('Titre', titleIn), TS1.field('Badge / catégorie', badgeIn),
+        TS1.field('Description', descIn), TS1.field('Image (chemin ou URL HTTPS)', imageIn),
+        TS1.field('Texte complémentaire', detailIn),
+        el('button', { type: 'submit', class: 'btn primary', text: 'Enregistrer' }));
       let dlg;
       form.onsubmit = e => {
-        e.preventDefault();
-        appData = getAppData();
-        const payload = { id: item ? item.id : 'ev_' + Date.now(), title: titleIn.value.trim(), badge: badgeIn.value.trim(), description: descIn.value.trim() };
+        e.preventDefault(); appData = getAppData();
+        const payload = { id: item ? item.id : 'ev_' + Date.now(), title: titleIn.value.trim(),
+          badge: badgeIn.value.trim(), description: descIn.value.trim(), image_url: imageIn.value.trim(), detail: detailIn.value.trim() };
         if (item) appData.events = appData.events.map(x => x.id === item.id ? payload : x);
         else appData.events.unshift(payload);
-        saveAppData(appData);
-        toast('Événement enregistré', 'ok');
-        dlg.close();
-        loadTabData('events');
+        saveAppData(appData); dlg.close(); loadTabData('events');
       };
-      dlg = TS1.dialog(item ? 'Modifier l\'événement' : 'Nouvel événement', form);
+      dlg = TS1.dialog(item ? 'Modifier l’événement' : 'Nouvel événement', form);
     }
 
     function openNewsModal(item = null) {
@@ -618,22 +617,20 @@
     function openProjectModal(item = null) {
       const titleIn = el('input', { type: 'text', required: true, value: item ? item.title : '' });
       const descIn = el('textarea', { rows: 2 }, item ? item.description || '' : '');
+      const imageIn = el('input', { type: 'text', value: item ? item.image_url || '' : '', placeholder: 'projets/mon-projet.png ou URL HTTPS' });
       const liveIn = el('input', { type: 'url', value: item ? item.live_url || '' : '', placeholder: 'https://...' });
-      const form = el('form', { class: 'stack' },
-        TS1.field('Titre', titleIn), TS1.field('Description', descIn), TS1.field('Lien Live', liveIn),
-        el('button', { type: 'submit', class: 'btn primary', text: 'Enregistrer' })
-      );
+      const sourceIn = el('input', { type: 'url', value: item ? item.source_url || '' : '', placeholder: 'https://github.com/...' });
+      const form = el('form', { class: 'stack' }, TS1.field('Titre', titleIn), TS1.field('Description', descIn),
+        TS1.field('Image (chemin ou URL HTTPS)', imageIn), TS1.field('Lien du projet', liveIn),
+        TS1.field('Code source', sourceIn), el('button', { type: 'submit', class: 'btn primary', text: 'Enregistrer' }));
       let dlg;
       form.onsubmit = e => {
-        e.preventDefault();
-        appData = getAppData();
-        const payload = { id: item ? item.id : 'p_' + Date.now(), title: titleIn.value.trim(), description: descIn.value.trim(), live_url: liveIn.value.trim() };
+        e.preventDefault(); appData = getAppData();
+        const payload = { id: item ? item.id : 'p_' + Date.now(), title: titleIn.value.trim(),
+          description: descIn.value.trim(), image_url: imageIn.value.trim(), live_url: liveIn.value.trim(), source_url: sourceIn.value.trim() };
         if (item) appData.projects = appData.projects.map(x => x.id === item.id ? payload : x);
         else appData.projects.unshift(payload);
-        saveAppData(appData);
-        toast('Projet enregistré', 'ok');
-        dlg.close();
-        loadTabData('projects');
+        saveAppData(appData); dlg.close(); loadTabData('projects');
       };
       dlg = TS1.dialog(item ? 'Modifier le projet' : 'Nouveau projet', form);
     }
