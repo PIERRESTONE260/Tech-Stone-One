@@ -209,3 +209,29 @@ dialog::backdrop{background:rgba(0,5,14,.78);backdrop-filter:blur(5px)}
 .manual-confidential-note{padding:13px 15px;border:1px solid rgba(130,163,207,.13);border-radius:10px;color:#91a6c0;font-size:.72rem}
 .manual-confidential-note i{color:#77baff;margin-right:6px}
 @media(max-width:700px){.manual-documents-grid{grid-template-columns:1fr}.manual-library{padding-top:4px}.manual-document-card{padding:15px}.manual-reading-panel{padding:14px}.manual-section-item>p{padding-left:15px}}
+
+
+/* Collaborative project workspace */
+.workspace-project-list{display:flex;flex-direction:column;gap:16px}
+.workspace-project-card{padding:18px;border:1px solid var(--border-color);border-radius:15px;background:linear-gradient(145deg,rgba(16,31,50,.98),rgba(8,17,29,.98))}
+.workspace-project-card>header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.workspace-project-card h3{font-size:1.08rem;margin:5px 0}
+.workspace-project-card header .dim{font-size:.78rem;line-height:1.55}
+.workspace-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px}
+.workspace-subpanel{min-width:0;padding:14px;border:1px solid rgba(130,163,207,.15);border-radius:12px;background:rgba(4,12,23,.4)}
+.workspace-subpanel h4{font-size:.83rem;margin-bottom:12px}
+.workspace-task-list{display:flex;flex-direction:column;gap:9px}
+.workspace-task{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border:1px solid rgba(130,163,207,.12);border-radius:9px;background:rgba(255,255,255,.025)}
+.workspace-task strong{font-size:.78rem}
+.workspace-task .dim{font-size:.7rem;margin-top:4px}
+.workspace-task small{display:block;color:#8da4c0;font-size:.65rem;margin-top:5px}
+.workspace-task-status{width:auto;min-width:105px;min-height:35px;padding:6px 8px;font-size:.7rem}
+.workspace-discussion{display:flex;flex-direction:column;gap:9px;max-height:320px;overflow:auto}
+.workspace-message{padding:9px 11px;border:1px solid rgba(130,163,207,.12);border-radius:9px;background:rgba(255,255,255,.025)}
+.workspace-message small{font-size:.65rem;color:#83baff;font-weight:750}
+.workspace-message p{font-size:.78rem;line-height:1.55;margin:4px 0;color:#d6e1f0;white-space:pre-wrap;overflow-wrap:anywhere}
+.workspace-message time{font-size:.62rem;color:#8297b1}
+.workspace-composer{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.workspace-composer textarea{min-height:70px;font-size:.78rem}
+.workspace-composer .btn{align-self:flex-end}
+@media(max-width:760px){.workspace-columns{grid-template-columns:1fr}.workspace-project-card{padding:13px}.workspace-project-card>header{flex-direction:column}.workspace-task{align-items:flex-start;flex-direction:column}.workspace-task-status{width:100%}}
