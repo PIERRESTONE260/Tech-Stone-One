@@ -254,6 +254,56 @@
                     });
             }
 
+            /* ---------- CONTENU CENTRAL ADMINISTRABLE ---------- */
+            function loadCentralSiteContent() {
+                if (!API) return;
+                rest('site_content?select=content&id=eq.main&limit=1')
+                    .then(function (rows) {
+                        var data = rows && rows[0] && rows[0].content;
+                        if (!data || typeof data !== 'object') return;
+
+                        if (Array.isArray(data.news)) {
+                            var newsBox = document.getElementById('internal-news-container');
+                            if (newsBox) newsBox.innerHTML = data.news.map(function (n) {
+                                return '<article class="card news-card"><div class="news-card-content">' +
+                                    '<span class="news-source">' + esc(n.source || 'TS NEWS') + '</span>' +
+                                    '<h3>' + esc(n.title || '') + '</h3>' +
+                                    (n.description ? '<p class="muted-sm">' + esc(n.description) + '</p>' : '') +
+                                    '</div></article>';
+                            }).join('') || '<p class="empty-note">Aucune actualité publiée.</p>';
+                        }
+
+                        if (Array.isArray(data.projects)) {
+                            var projectBox = document.getElementById('projects-grid');
+                            if (projectBox) projectBox.innerHTML = data.projects.map(projectCard).join('') ||
+                                '<p class="empty-note">Aucun projet publié.</p>';
+                        }
+
+                        if (Array.isArray(data.agenda)) renderAgenda(data.agenda);
+
+                        if (Array.isArray(data.team)) {
+                            var teamBox = document.getElementById('team-list');
+                            if (teamBox) {
+                                teamBox.innerHTML = data.team.filter(function (m) { return m.active !== false; }).map(function (m) {
+                                    var photo = safeImage(m.photo_url) || 'Tech-StoneOne.png';
+                                    var github = safeHttps(m.github);
+                                    var portfolio = safeHttps(m.portfolio);
+                                    return '<article class="card member-card" data-role="' + esc(m.category || 'all') + '">' +
+                                        '<img src="' + esc(photo) + '" class="member-photo" alt="' + esc(m.full_name || 'Membre') + '">' +
+                                        '<h3>' + esc(m.full_name || '') + '</h3><p class="role">' + esc(m.role || '') + '</p>' +
+                                        (m.motivation ? '<div class="dream-text">' + esc(m.motivation) + '</div>' : '') +
+                                        '<div class="social-links">' +
+                                        (github ? '<a href="' + esc(github) + '" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>' : '') +
+                                        (portfolio ? '<a href="' + esc(portfolio) + '" target="_blank" rel="noopener noreferrer" aria-label="Portfolio"><i class="fas fa-globe"></i></a>' : '') +
+                                        '</div></article>';
+                                }).join('');
+                                filterTeam('all');
+                            }
+                        }
+                    })
+                    .catch(function (error) { console.warn('Contenu central indisponible :', error); });
+            }
+
             /* ---------- FILTRE ÉQUIPE ---------- */
             function filterTeam(role) {
                 var shown = 0;
@@ -388,5 +438,6 @@
             });
 
             filterTeam('all');
+            loadCentralSiteContent();
             route();
         })();
