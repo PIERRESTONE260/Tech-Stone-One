@@ -38,9 +38,19 @@
     function manualView(sections, user) {
         if (!sections.length) return emptyBox('Le manuel n\'est pas encore publié.');
         const wm = Array(16).fill('CONFIDENTIEL TS1 · ' + user.email + '        CONFIDENTIEL TS1 · ' + user.email).join('\n');
-        return el('div', { class: 'paper', 'data-wm': wm },
+        const paper = el('div', { class: 'paper', 'data-wm': wm },
             sections.map(s => el('div', { class: 'rule' }, el('h3', { text: s.title }), el('p', { text: s.body }))),
             el('p', { style: 'font-size:.8rem;color:#64748b;position:relative;z-index:1', text: 'Document à usage exclusif des membres et leaders de Tech-Stone One. Diffusion interdite.' }));
+        const download = el('button', { type: 'button', class: 'btn primary', text: 'Télécharger le manuel en PDF' });
+        download.onclick = () => {
+            const popup = window.open('', '_blank');
+            if (!popup) { toast('Autorisez les fenêtres pop-up pour exporter le PDF.', 'err'); return; }
+            const escapeHtml = value => String(value || '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+            const body = sections.map(s => '<section><h2>' + escapeHtml(s.title) + '</h2><p>' + escapeHtml(s.body) + '</p></section>').join('');
+            popup.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Manuel interne - Tech-Stone One</title><style>body{font:15px/1.65 Arial,sans-serif;color:#172033;max-width:850px;margin:40px auto;padding:0 28px}h1{font-size:25px;border-bottom:2px solid #1769c2;padding-bottom:12px}h2{font-size:18px;margin-top:25px;color:#164d88}p{white-space:pre-wrap}.conf{margin-top:35px;color:#667085;font-size:11px}@media print{body{margin:15mm auto}}</style></head><body><h1>TECH-STONE ONE — Manuel interne &amp; Leadership</h1>' + body + '<p class="conf">Document confidentiel réservé aux membres autorisés.</p><script>window.onload=function(){window.print();};<\/script></body></html>');
+            popup.document.close();
+        };
+        return el('div', { class: 'stack' }, download, paper);
     }
 
     function videosView(videos) {
