@@ -115,10 +115,10 @@
       { id: 'links', label: '🔗 Liens Internes' }
     ];
 
-    let currentTab = 'live';
+    let currentTab = 'dashboard';
 
     const navBtns = tabs.map(t => {
-      const btn = el('button', { type: 'button', class: 'nav-btn', text: t.label, onclick: () => switchTab(t.id) });
+      const btn = el('button', { type: 'button', class: 'nav-btn', onclick: () => switchTab(t.id) }, el('i', { class: 'fa-solid ' + ({siteSettings:'fa-globe',live:'fa-tower-broadcast',videos:'fa-circle-play',expertises:'fa-layer-group',events:'fa-star',news:'fa-newspaper',projects:'fa-diagram-project',agenda:'fa-calendar-days',team:'fa-people-group',manual:'fa-book-open',links:'fa-link',dashboard:'fa-gauge-high'}[t.id] || 'fa-circle') }), el('span', { text: t.label }));
       if (t.id === currentTab) btn.classList.add('active');
       btn.dataset.id = t.id;
       return btn;
@@ -175,8 +175,26 @@
     function loadTabData(id) {
       appData = getAppData();
 
-      // 0. ACCUEIL & IDENTITÉ DU SITE
-      if (id === 'siteSettings') {
+      // TABLEAU DE BORD — synthèse des données déjà disponibles
+      if (id === 'dashboard') {
+        const projects = Array.isArray(appData.projects) ? appData.projects : [];
+        const members = (appData.team || []).filter(m => m.active !== false);
+        const agenda = appData.agenda || [];
+        const metric = (icon, label, value, note) => el('article', { class: 'metric-card' }, el('div', { class: 'metric-icon' }, el('i', { class: 'fa-solid ' + icon })), el('span', { text: label }), el('strong', { text: String(value) }), el('small', { text: note }));
+        const projectRows = projects.slice(0, 5).map(p => {
+          const progress = Math.max(0, Math.min(100, Number(p.progress || 0)));
+          return el('article', { class: 'overview-project' }, el('div', { class: 'overview-project-top' }, el('strong', { text: p.title || 'Projet sans titre' }), el('span', { class: 'project-status', text: p.status === 'completed' ? 'Terminé' : p.status === 'blocked' ? 'Bloqué' : p.status === 'in_progress' ? 'En cours' : 'À planifier' })), el('div', { class: 'progress-track' }, el('span', { style: 'width:' + progress + '%' })), el('div', { class: 'overview-project-foot' }, el('span', { text: p.owner || 'Responsable à désigner' }), el('b', { text: progress + '%' })));
+        });
+        const view = el('section', { class: 'overview-page' },
+          el('div', { class: 'overview-welcome' }, el('div', {}, el('span', { class: 'eyebrow', text: 'ESPACE DE DIRECTION' }), el('h2', { text: 'Bienvenue dans votre centre de pilotage' }), el('p', { text: 'Une vue synthétique des activités et des outils de TECH-STONE ONE.' })), el('a', { class: 'btn primary', href: 'index.html', target: '_blank' }, el('i', { class: 'fa-solid fa-arrow-up-right-from-square' }), el('span', { text: 'Voir le site officiel' }))),
+          el('div', { class: 'metrics-grid' }, metric('fa-diagram-project', 'Projets enregistrés', projects.length, 'Fiches projets'), metric('fa-users', 'Membres actifs', members.length, 'Profils actifs'), metric('fa-calendar-check', 'Éléments agenda', agenda.length, 'Réunions et rendez-vous'), metric('fa-layer-group', 'Expertises', (appData.expertises || []).length, 'Domaines du site')),
+          el('div', { class: 'overview-grid' },
+            el('section', { class: 'overview-panel' }, el('div', { class: 'overview-heading' }, el('div', {}, el('h3', { text: 'Projets et progression' }), el('p', { text: 'Avancement renseigné dans chaque fiche projet' })), el('button', { type: 'button', class: 'btn ghost sm', text: 'Gérer les projets', onclick: () => switchTab('projects') })), ...(projectRows.length ? projectRows : [el('p', { class: 'empty-state', text: 'Aucun projet enregistré.' })])),
+            el('section', { class: 'overview-panel' }, el('div', { class: 'overview-heading' }, el('div', {}, el('h3', { text: 'Accès rapides' }), el('p', { text: 'Raccourcis de gestion' }))), ...[['fa-pen-to-square','Modifier le site','siteSettings'],['fa-people-group','Gérer les membres','team'],['fa-calendar-days','Agenda et réunions','agenda'],['fa-newspaper','Publier une actualité','news']].map(x => el('button', { type: 'button', class: 'quick-action', onclick: () => switchTab(x[2]) }, el('i', { class: 'fa-solid ' + x[0] }), el('span', { text: x[1] }), el('i', { class: 'fa-solid fa-chevron-right' }))))),
+          el('p', { class: 'overview-note', text: 'Le suivi collaboratif automatique sera connecté lorsque l’espace de travail des membres, les tâches et les livrables seront disponibles.' })
+        );
+        mainContent.replaceChildren(topbar, view);
+      } else if (id === 'siteSettings') {
         const data = appData.siteSettings || {};
         const kickerIn = el('input', { type: 'text', value: data.kicker || '', maxlength: 160 });
         const titleIn = el('input', { type: 'text', value: data.title || '', maxlength: 180 });
