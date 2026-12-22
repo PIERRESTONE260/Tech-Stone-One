@@ -97,6 +97,34 @@
             ]);
             const tasks = tasksResult.data || [];
             const messages = messagesResult.data || [];
+            const filesResult = await sb.from('project_files').select('id,file_name,file_url,user_id,created_at').eq('project_key', membership.project_key).order('created_at', { ascending: false });
+            const files = filesResult.data || [];
+            const fileList = el('div', { class: 'workspace-file-list' });
+            const renderFiles = () => fileList.replaceChildren(...(files.length ? files.map(file => el('div', { class: 'workspace-file-row' },
+                el('span', {}, el('i', { class: 'fa-solid fa-file-lines' }), el('strong', { text: file.file_name }), el('small', { text: 'Ajouté le ' + fmtDate(file.created_at) })),
+                el('button', { type: 'button', class: 'btn ghost sm', text: 'Télécharger', onclick: async () => {
+                    const signed = await sb.storage.from('ts1-project-deliverables').createSignedUrl(file.file_url, 90);
+                    if (signed.error) { toast('Téléchargement impossible : ' + signed.error.message, 'err'); return; }
+                    window.open(signed.data.signedUrl, '_blank', 'noopener');
+                } })
+            )) : [emptyBox('Aucun livrable déposé.')]));
+            renderFiles();
+            const fileInput = el('input', { type: 'file' });
+            const uploadButton = el('button', { type: 'button', class: 'btn primary', text: 'Déposer un livrable' });
+            uploadButton.onclick = async () => {
+                const file = fileInput.files && fileInput.files[0];
+                if (!file) { toast('Sélectionnez un fichier.', 'err'); return; }
+                if (file.size > 25 * 1024 * 1024) { toast('Le fichier dépasse la limite de 25 Mo.', 'err'); return; }
+                uploadButton.disabled = true;
+                const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const path = membership.project_key + '/' + user.id + '/' + Date.now() + '_' + safeName;
+                const uploaded = await sb.storage.from('ts1-project-deliverables').upload(path, file, { upsert: false });
+                if (uploaded.error) { uploadButton.disabled = false; toast('Dépôt impossible : ' + uploaded.error.message, 'err'); return; }
+                const saved = await sb.from('project_files').insert({ project_key: membership.project_key, user_id: user.id, file_name: file.name, file_url: path }).select().single();
+                uploadButton.disabled = false;
+                if (saved.error) { await sb.storage.from('ts1-project-deliverables').remove([path]); toast('Enregistrement impossible : ' + saved.error.message, 'err'); return; }
+                files.unshift(saved.data); renderFiles(); fileInput.value = ''; toast('Livrable déposé.', 'ok');
+            };
             const taskList = tasks.length ? el('div', { class: 'workspace-task-list' }, tasks.map(task => {
                 const status = el('select', { class: 'workspace-task-status', value: task.status },
                     el('option', { value: 'todo', text: 'À faire' }), el('option', { value: 'in_progress', text: 'En cours' }),
@@ -136,7 +164,8 @@
                 el('div', { class: 'workspace-columns' },
                     el('section', { class: 'workspace-subpanel' }, el('h4', { text: 'Tâches de l’équipe' }), taskList),
                     el('section', { class: 'workspace-subpanel' }, el('h4', { text: 'Discussion du projet' }), discussion,
-                        el('div', { class: 'workspace-composer' }, messageInput, send))
+                        el('div', { class: 'workspace-composer' }, messageInput, send)),
+                    el('section', { class: 'workspace-subpanel workspace-files-panel' }, el('h4', { text: 'Documents & livrables' }), fileList, el('div', { class: 'workspace-composer' }, fileInput, uploadButton))
                 )
             );
         }));
