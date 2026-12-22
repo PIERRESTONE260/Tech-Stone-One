@@ -36,21 +36,49 @@
     }
 
     function manualView(sections, user) {
-        if (!sections.length) return emptyBox('Le manuel n\'est pas encore publié.');
-        const wm = Array(16).fill('CONFIDENTIEL TS1 · ' + user.email + '        CONFIDENTIEL TS1 · ' + user.email).join('\n');
-        const paper = el('div', { class: 'paper', 'data-wm': wm },
-            sections.map(s => el('div', { class: 'rule' }, el('h3', { text: s.title }), el('p', { text: s.body }))),
-            el('p', { style: 'font-size:.8rem;color:#64748b;position:relative;z-index:1', text: 'Document à usage exclusif des membres et leaders de Tech-Stone One. Diffusion interdite.' }));
-        const download = el('button', { type: 'button', class: 'btn primary', text: 'Télécharger le manuel en PDF' });
-        download.onclick = () => {
+        const general = sections.filter(s => Number(s.position) < 100);
+        const rules = sections.filter(s => Number(s.position) >= 100);
+        const wm = Array(16).fill('CONFIDENTIEL TS1 · ' + user.email).join('   ');
+        const escapeHtml = value => String(value || '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+        const exportPdf = (title, items, filename) => {
             const popup = window.open('', '_blank');
             if (!popup) { toast('Autorisez les fenêtres pop-up pour exporter le PDF.', 'err'); return; }
-            const escapeHtml = value => String(value || '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
-            const body = sections.map(s => '<section><h2>' + escapeHtml(s.title) + '</h2><p>' + escapeHtml(s.body) + '</p></section>').join('');
-            popup.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Manuel interne - Tech-Stone One</title><style>body{font:15px/1.65 Arial,sans-serif;color:#172033;max-width:850px;margin:40px auto;padding:0 28px}h1{font-size:25px;border-bottom:2px solid #1769c2;padding-bottom:12px}h2{font-size:18px;margin-top:25px;color:#164d88}p{white-space:pre-wrap}.conf{margin-top:35px;color:#667085;font-size:11px}@media print{body{margin:15mm auto}}</style></head><body><h1>TECH-STONE ONE — Manuel interne &amp; Leadership</h1>' + body + '<p class="conf">Document confidentiel réservé aux membres autorisés.</p><script>window.onload=function(){window.print();};<\/script></body></html>');
+            const body = items.map(item => '<section><h2>' + escapeHtml(item.title) + '</h2><p>' + escapeHtml(item.body) + '</p></section>').join('');
+            popup.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>' + escapeHtml(filename) + '</title><style>@page{size:A4;margin:20mm}body{font:11pt/1.65 Arial,sans-serif;color:#182536;max-width:850px;margin:25px auto;padding:0 25px}header{border-bottom:3px solid #126bd1;padding:0 0 18px;margin-bottom:25px}header small{color:#1769bd;letter-spacing:.12em;font-weight:bold}h1{font-size:24pt;margin:10px 0 4px}h2{font-size:14pt;color:#14579a;margin:24px 0 8px}p{white-space:pre-wrap;margin:0}.stamp{margin-top:35px;padding-top:12px;border-top:1px solid #ccd6e2;color:#68778a;font-size:9pt}@media print{body{margin:0;padding:0}}</style></head><body><header><small>TECH-STONE ONE · DOCUMENT INTERNE</small><h1>' + escapeHtml(title) + '</h1><p>Vision • Innovation • Réalisation</p></header>' + body + '<p class="stamp">Copie réservée aux membres autorisés · ' + escapeHtml(user.email) + '</p><script>window.onload=function(){window.print();};<\/script></body></html>');
             popup.document.close();
         };
-        return el('div', { class: 'stack' }, download, paper);
+        const documentCard = (title, description, count, icon, action) => el('article', { class: 'manual-document-card' },
+            el('div', { class: 'manual-document-icon' }, el('i', { class: 'fa-solid ' + icon })),
+            el('div', { class: 'manual-document-copy' }, el('h3', { text: title }), el('p', { text: description }), el('small', { text: count + ' rubriques disponibles' })),
+            el('button', { type: 'button', class: 'btn primary', onclick: action }, el('i', { class: 'fa-solid fa-file-pdf' }), el('span', { text: 'Télécharger en PDF' }))
+        );
+        const sectionList = items => el('div', { class: 'manual-section-list' }, items.map((item, index) =>
+            el('details', { class: 'manual-section-item' },
+                el('summary', {}, el('span', { class: 'manual-index', text: String(index + 1).padStart(2, '0') }), el('strong', { text: item.title })),
+                el('p', { text: item.body })
+            )
+        ));
+        const view = el('section', { class: 'manual-library' },
+            el('div', { class: 'manual-library-hero' },
+                el('span', { class: 'eyebrow', text: 'BIBLIOTHÈQUE INSTITUTIONNELLE' }),
+                el('h2', { text: 'Manuels & documents de référence' }),
+                el('p', { text: 'Consultez les règles, les orientations et les informations de référence de TECH-STONE ONE. Les documents sont réservés aux membres autorisés.' }),
+                el('span', { class: 'manual-confidentiality' }, el('i', { class: 'fa-solid fa-shield-halved' }), ' Accès interne sécurisé')
+            ),
+            el('div', { class: 'manual-documents-grid' },
+                documentCard('Manuel général de référence', 'Identité, vision, organisation, services, projets et orientations de l’entreprise.', general.length, 'fa-book-open', () => exportPdf('Manuel général de référence', general, 'Manuel général TECH-STONE ONE')),
+                documentCard('Règlement intérieur', 'Cadre de fonctionnement, de conduite, de responsabilité et de discipline.', rules.length, 'fa-scale-balanced', () => exportPdf('Règlement intérieur', rules, 'Règlement intérieur TECH-STONE ONE'))
+            ),
+            el('section', { class: 'manual-reading-panel' },
+                el('div', { class: 'manual-reading-heading' }, el('div', {}, el('h3', { text: 'Consulter les rubriques' }), el('p', { text: 'Ouvrez une rubrique pour lire son contenu.' }))),
+                el('div', { class: 'manual-tabs' },
+                    el('div', { class: 'manual-subheading', text: 'Manuel général' }), sectionList(general),
+                    el('div', { class: 'manual-subheading', text: 'Règlement intérieur' }), sectionList(rules)
+                )
+            ),
+            el('p', { class: 'manual-confidential-note' }, el('i', { class: 'fa-solid fa-lock' }), ' Document interne. Toute diffusion externe doit être autorisée par la direction.')
+        );
+        return view;
     }
 
     function videosView(videos) {
