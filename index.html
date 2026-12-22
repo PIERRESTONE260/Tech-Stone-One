@@ -307,6 +307,12 @@ footer{background:#03050a;border-top:1px solid var(--border)}
  .hero-btn{width:100%;min-width:0;min-height:54px;padding-inline:15px}
  .section-header{margin-bottom:20px}
  .grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ /* Team: force a single readable card per row on phones. */
+ .team-grid{grid-template-columns:minmax(0,1fr)!important;gap:16px;width:100%;max-width:520px;margin-inline:auto}
+ .team-grid .member-card{width:100%;min-height:0;padding:24px 20px}
+ .team-grid .member-photo{width:96px;height:96px}
+ .team-grid .role{min-height:0}
+ .team-grid .dream-text{max-width:100%}
  .card{padding:21px}.contact-row{grid-template-columns:minmax(0,1fr)}
  .call-card{padding:25px 19px}
 }
