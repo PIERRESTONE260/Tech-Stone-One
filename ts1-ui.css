@@ -235,3 +235,21 @@ dialog::backdrop{background:rgba(0,5,14,.78);backdrop-filter:blur(5px)}
 .workspace-composer textarea{min-height:70px;font-size:.78rem}
 .workspace-composer .btn{align-self:flex-end}
 @media(max-width:760px){.workspace-columns{grid-template-columns:1fr}.workspace-project-card{padding:13px}.workspace-project-card>header{flex-direction:column}.workspace-task{align-items:flex-start;flex-direction:column}.workspace-task-status{width:100%}}
+
+
+/* CEO project administration dialog */
+.project-admin-workspace{display:flex;flex-direction:column;gap:15px;min-width:min(680px,75vw)}
+.project-admin-summary{padding:14px 16px;border:1px solid rgba(60,145,245,.2);border-radius:12px;background:linear-gradient(120deg,rgba(14,72,137,.24),rgba(8,18,31,.7))}
+.project-admin-summary h3{margin:5px 0;font-size:1.05rem}
+.project-admin-summary .dim{font-size:.76rem}
+.workspace-admin-section{padding:14px;border:1px solid var(--border-color);border-radius:12px;background:rgba(8,17,29,.55)}
+.workspace-admin-section h4{font-size:.82rem;margin:0 0 12px}
+.workspace-admin-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.5fr) auto;gap:8px;margin-bottom:12px}
+.workspace-admin-add select{min-width:0}
+.workspace-admin-members,.workspace-admin-tasks{display:flex;flex-direction:column;gap:7px}
+.workspace-admin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid rgba(130,163,207,.13);border-radius:9px;background:rgba(255,255,255,.025)}
+.workspace-admin-row strong{display:block;font-size:.77rem}
+.workspace-admin-row small{display:block;margin-top:3px;color:var(--text-dim);font-size:.67rem}
+.workspace-admin-section .stack{padding:0;border:0;background:transparent;box-shadow:none;max-width:none;margin-bottom:15px}
+.workspace-admin-section .stack .field{margin-bottom:8px}
+@media(max-width:700px){.project-admin-workspace{min-width:0;width:100%}.workspace-admin-add{grid-template-columns:1fr}.workspace-admin-row{align-items:flex-start}.project-admin-summary{padding:12px}}
