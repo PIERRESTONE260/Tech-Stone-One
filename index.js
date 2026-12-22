@@ -229,8 +229,8 @@
                     '<div class="project-content"><h3>' + esc(p.title) + '</h3>' +
                     (p.description ? '<p class="muted-sm">' + esc(p.description) + '</p>' : '') +
                     '<div class="project-actions">' +
-                    (live ? '<a href="' + esc(live) + '" class="btn-mini" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Voir le projet</a>' : '') +
-                    (src ? '<a href="' + esc(src) + '" class="project-source" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> Code source</a>' : '') +
+                    (live ? '<a href="' + esc(live) + '" class="btn-mini icon-action" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir le projet ' + esc(p.title) + '" title="Ouvrir le projet"><i class="fas fa-globe" aria-hidden="true"></i></a>' : '') +
+                    (src ? '<a href="' + esc(src) + '" class="project-source icon-action" target="_blank" rel="noopener noreferrer" aria-label="Code source GitHub de ' + esc(p.title) + '" title="Code source GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>' : '') +
                     '</div></div></article>';
             }
 
