@@ -156,3 +156,25 @@ dialog::backdrop{background:rgba(0,5,14,.78);backdrop-filter:blur(5px)}
  .overview-heading{align-items:flex-start;flex-wrap:wrap}
  .overview-heading .btn{width:100%}
 }
+
+
+/* Navigation correction: one icon per item, compact grouped modules */
+.nav-group{margin:0 0 8px}
+.nav-group .nav-title{margin:12px 10px 7px;font-size:.62rem;letter-spacing:.13em}
+.nav-group .side-nav{gap:3px}
+.nav-group .nav-btn{min-height:41px;padding:9px 11px}
+.nav-group .nav-btn>i{width:19px;flex:0 0 19px;text-align:center;color:#78b7ff}
+.nav-group .nav-btn.active>i{color:#fff}
+.side-foot .nav-btn{min-height:39px}
+@media(max-width:768px){
+ .side{width:min(320px,84vw);min-width:0;padding:16px 13px 14px;overflow-y:auto}
+ .brand{margin:2px 4px 13px;padding:4px 3px 14px;min-height:58px}
+ .brand-badge{width:40px;height:40px;flex-basis:40px}
+ .brand-name{font-size:.78rem;letter-spacing:.02em}
+ .hamburger-btn{top:12px;left:auto;right:12px;width:39px;height:39px;z-index:1003}
+ .side.open{padding-top:62px}
+ .side.open .brand{margin-top:0}
+ .nav-group .nav-title{margin-top:9px}
+ .nav-group .nav-btn{min-height:38px;font-size:.76rem}
+ .side-foot{padding-top:10px}
+}
