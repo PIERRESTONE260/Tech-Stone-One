@@ -281,6 +281,22 @@
 
                         if (Array.isArray(data.agenda)) renderAgenda(data.agenda);
 
+                        if (data.siteSettings && typeof data.siteSettings === 'object') {
+                            var copy = data.siteSettings;
+                            var textTargets = {
+                                expertiseTitle: '#expertise-title', expertiseIntro: '.section-intro',
+                                eventsTitle: '#events-title', eventsIntro: '.events-intro',
+                                newsTitle: '#internal-news-title', teamTitle: '.team-section-heading h2',
+                                teamIntro: '.team-section-heading p', projectsTitle: '.projects-heading h2',
+                                projectsIntro: '.projects-heading p', agendaTitle: '.agenda-page-heading h2',
+                                manualTitle: '.manual-heading h2', contactTitle: '#page-contact .section-header h2'
+                            };
+                            Object.keys(textTargets).forEach(function (key) {
+                                var node = document.querySelector(textTargets[key]);
+                                if (node && copy[key]) node.textContent = copy[key];
+                            });
+                        }
+
                         if (Array.isArray(data.expertises)) {
                             var expertiseBox = document.querySelector('.expertise-grid');
                             if (expertiseBox) expertiseBox.innerHTML = data.expertises.map(function (item, i) {
