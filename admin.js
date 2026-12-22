@@ -385,6 +385,7 @@
           el('td', { 'data-label': 'Live URL', text: p.live_url || '-' }),
           el('td', { 'data-label': 'Actions', class: 'actions' },
             el('button', { type: 'button', class: 'btn ghost sm', text: 'Modifier', onclick: () => openProjectModal(p) }),
+            el('button', { type: 'button', class: 'btn primary sm', text: 'Espace de travail', onclick: () => openProjectWorkspaceAdmin(p) }),
             el('button', { type: 'button', class: 'btn danger sm', text: 'Supprimer', onclick: () => deleteItem('projects', p.id, () => loadTabData('projects')) })
           )
         ));
@@ -689,6 +690,81 @@
         saveAppData(appData); dlg.close(); loadTabData('projects');
       };
       dlg = TS1.dialog(item ? 'Modifier le projet' : 'Nouveau projet', form);
+    }
+
+    async function openProjectWorkspaceAdmin(project) {
+      const sb = TS1.sb;
+      const [profilesResult, membershipsResult, tasksResult] = await Promise.all([
+        sb.from('profiles').select('id,full_name,email,active').eq('active', true).order('full_name'),
+        sb.from('project_memberships').select('id,user_id,role').eq('project_key', String(project.id)),
+        sb.from('project_tasks').select('*').eq('project_key', String(project.id)).order('created_at', { ascending: false })
+      ]);
+      if (profilesResult.error || membershipsResult.error || tasksResult.error) {
+        toast('Impossible de charger les données du projet : ' + (profilesResult.error || membershipsResult.error || tasksResult.error).message, 'err');
+        return;
+      }
+      const profiles = profilesResult.data || [];
+      let memberships = membershipsResult.data || [];
+      let tasks = tasksResult.data || [];
+      const profileName = id => { const p = profiles.find(x => x.id === id); return p ? (p.full_name || p.email) : 'Membre'; };
+      const memberSelect = () => el('select', { required: true }, el('option', { value: '', text: 'Choisir un membre' }), ...profiles.filter(p => !memberships.some(m => m.user_id === p.id)).map(p => el('option', { value: p.id, text: (p.full_name || p.email) + ' · ' + p.email })));
+      const roleSelect = el('select', {}, el('option', { value: 'member', text: 'Membre' }), el('option', { value: 'lead', text: 'Responsable' }));
+      const addMemberSelect = memberSelect();
+      const addMemberButton = el('button', { type: 'button', class: 'btn primary sm', text: 'Ajouter au projet' });
+      const memberList = el('div', { class: 'workspace-admin-members' });
+      const taskTitle = el('input', { type: 'text', required: true, placeholder: 'Ex. Préparer la maquette de l’application' });
+      const taskDesc = el('textarea', { rows: 2, placeholder: 'Consignes et résultat attendu (facultatif)' });
+      const taskAssignee = el('select', {}, el('option', { value: '', text: 'Non attribuée' }), ...profiles.map(p => el('option', { value: p.id, text: p.full_name || p.email })));
+      const dueDate = el('input', { type: 'date' });
+      const taskList = el('div', { class: 'workspace-admin-tasks' });
+      const refresh = () => {
+        memberList.replaceChildren(...(memberships.length ? memberships.map(m => el('div', { class: 'workspace-admin-row' },
+          el('span', {}, el('strong', { text: profileName(m.user_id) }), el('small', { text: m.role === 'lead' ? 'Responsable' : 'Membre' })),
+          el('button', { type: 'button', class: 'btn danger sm', text: 'Retirer', onclick: async () => {
+            const result = await sb.from('project_memberships').delete().eq('id', m.id);
+            if (result.error) { toast('Retrait impossible : ' + result.error.message, 'err'); return; }
+            memberships = memberships.filter(x => x.id !== m.id); refresh();
+          } })
+        )) : [emptyBox('Aucun membre affecté.')]));
+        addMemberSelect.replaceChildren(el('option', { value: '', text: 'Choisir un membre' }), ...profiles.filter(p => !memberships.some(m => m.user_id === p.id)).map(p => el('option', { value: p.id, text: (p.full_name || p.email) + ' · ' + p.email })));
+        taskList.replaceChildren(...(tasks.length ? tasks.map(t => el('div', { class: 'workspace-admin-row' },
+          el('span', {}, el('strong', { text: t.title }), el('small', { text: (t.assigned_to ? profileName(t.assigned_to) : 'Non attribuée') + ' · ' + ({todo:'À faire',in_progress:'En cours',blocked:'Bloquée',done:'Terminée'}[t.status] || t.status) })),
+          el('button', { type: 'button', class: 'btn danger sm', text: 'Supprimer', onclick: async () => {
+            const result = await sb.from('project_tasks').delete().eq('id', t.id);
+            if (result.error) { toast('Suppression impossible : ' + result.error.message, 'err'); return; }
+            tasks = tasks.filter(x => x.id !== t.id); refresh();
+          } })
+        )) : [emptyBox('Aucune tâche créée.')]));
+      };
+      addMemberButton.onclick = async () => {
+        if (!addMemberSelect.value) { toast('Choisissez un membre.', 'err'); return; }
+        const result = await sb.from('project_memberships').insert({ project_key: String(project.id), user_id: addMemberSelect.value, role: roleSelect.value }).select().single();
+        if (result.error) { toast('Ajout impossible : ' + result.error.message, 'err'); return; }
+        memberships.push(result.data); refresh(); toast('Membre ajouté au projet.', 'ok');
+      };
+      const taskForm = el('form', { class: 'stack' },
+        TS1.field('Titre de la tâche', taskTitle), TS1.field('Consignes', taskDesc),
+        TS1.field('Attribuer à', taskAssignee), TS1.field('Date limite', dueDate),
+        el('button', { type: 'submit', class: 'btn primary', text: 'Créer la tâche' })
+      );
+      taskForm.onsubmit = async e => {
+        e.preventDefault();
+        if (!taskTitle.value.trim()) return;
+        const result = await sb.from('project_tasks').insert({
+          project_key: String(project.id), title: taskTitle.value.trim(), description: taskDesc.value.trim(),
+          assigned_to: taskAssignee.value || null, due_date: dueDate.value || null
+        }).select().single();
+        if (result.error) { toast('Création impossible : ' + result.error.message, 'err'); return; }
+        tasks.unshift(result.data); taskTitle.value = ''; taskDesc.value = ''; dueDate.value = ''; refresh();
+        toast('Tâche créée et enregistrée.', 'ok');
+      };
+      refresh();
+      const form = el('div', { class: 'project-admin-workspace' },
+        el('div', { class: 'project-admin-summary' }, el('span', { class: 'eyebrow', text: 'ESPACE COLLABORATIF' }), el('h3', { text: project.title }), el('p', { class: 'dim', text: 'Affectez les membres et organisez le travail de ce projet.' })),
+        el('section', { class: 'workspace-admin-section' }, el('h4', { text: 'Équipe du projet' }), el('div', { class: 'workspace-admin-add' }, addMemberSelect, roleSelect, addMemberButton), memberList),
+        el('section', { class: 'workspace-admin-section' }, el('h4', { text: 'Créer une tâche' }), taskForm, el('h4', { text: 'Tâches existantes' }), taskList)
+      );
+      TS1.dialog('Gérer le projet · ' + project.title, form);
     }
 
     function openAgendaModal(item = null) {
