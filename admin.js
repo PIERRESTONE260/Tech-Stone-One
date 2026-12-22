@@ -626,6 +626,8 @@
     TS1.authGate({
       root: app,
       title: 'Centre de contrôle Admin',
+      roles: ['direction'],
+      requireAdminAccess: true,
       subtitle: 'Pilotage complet, réel et synchronisé de Tech-Stone One.',
       onReady: adminView
     });
