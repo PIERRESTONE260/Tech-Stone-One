@@ -19,11 +19,14 @@
         { id: 'v1', title: 'Maîtriser les Progressive Web Apps', tag: 'Code', recorded_on: '2026-06-01', video_url: '', description: 'Formation complète PWA' }
       ],
       expertises: [
-        { id: 'e1', title: 'Développement Web & Mobile', description: 'Création d\'applications sur-mesure et PWA.', icon: 'fa-code' },
-        { id: 'e2', title: 'Design & UI/UX', description: 'Conception de maquettes, logos et chartes graphiques.', icon: 'fa-pen-nib' }
+        { id: 'e1', title: 'Développement web & logiciel', description: 'Création de solutions cloud, d’applications performantes et d’architectures modernes.', icon: 'fa-laptop-code' },
+        { id: 'e2', title: 'Design & solutions NFC', description: 'Identité visuelle, interfaces graphiques et solutions modernes de contrôle d’accès.', icon: 'fa-id-badge' },
+        { id: 'e3', title: 'Systèmes IoT & embarqués', description: 'Diagnostic, maintenance électronique et conception d’objets connectés intelligents.', icon: 'fa-microchip' },
+        { id: 'e4', title: 'TS1 Academy & leadership', description: 'Formation aux langages de programmation et accompagnement au leadership d’équipe.', icon: 'fa-graduation-cap' }
       ],
       events: [
-        { id: 'ev1', title: 'Conférence UDBL Lubumbashi', badge: 'Présentiel', description: 'Séminaire sur le génie logiciel.' }
+        { id: 'ev1', title: 'EduSearch', badge: 'PROJET', description: 'Présentation de notre plateforme éducative et de ses outils de recherche intelligents.', image_url: 'projets/EduSearch.png', detail: 'Innovation éducative' },
+        { id: 'ev2', title: 'Atelier Code & Leadership', badge: 'FORMATION', description: 'Session interne consacrée au développement avancé et à l’animation d’équipes performantes.', image_url: 'https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=900&q=80', detail: 'Compétences & collaboration' }
       ],
       news: [
         { id: 'n1', title: 'Lancement de la plateforme TS-Translater', source: 'TS NEWS', description: 'Traduction pour les langues nationales de la RDC.' }
