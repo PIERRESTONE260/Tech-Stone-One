@@ -69,7 +69,7 @@
             const choice = el('main', { class: 'wrap role-choice' },
                 el('section', { class: 'panel stack' },
                     el('div', { class: 'brand' },
-                        el('img', { src: 'logo-officiel.png', alt: 'Tech-Stone One', width: '42', height: '42' }),
+                        el('img', { src: 'logo-officiel.jpg', alt: 'Tech-Stone One', width: '42', height: '42' }),
                         el('strong', { text: 'TECH-STONE ONE · Accès direction' })),
                     el('h1', { text: 'Bienvenue ' + (profile.full_name || user.email) }),
                     el('p', { class: 'dim', text: 'Choisissez votre espace de travail.' }),
@@ -93,7 +93,7 @@
             el('button', { type: 'button', class: 'btn ghost sm', text: 'Déconnexion', onclick: () => TS1.signOut() }));
 
         const header = el('header', { class: 'top' },
-            el('div', { class: 'brand' }, el('img', { src: 'logo-officiel.png', alt: '', width: '34', height: '34' }), el('strong', { text: 'TS1 · Espace membre & collaboratif' })),
+            el('div', { class: 'brand' }, el('img', { src: 'logo-officiel.jpg', alt: '', width: '34', height: '34' }), el('strong', { text: 'TS1 · Espace membre & collaboratif' })),
             tools);
 
         const content = el('main', { class: 'wrap', id: 'main' }, el('p', { class: 'dim', text: 'Chargement…' }));
