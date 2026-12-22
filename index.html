@@ -176,6 +176,9 @@ body.menu-open{overflow:hidden}
 .agenda-item small{color:var(--muted);font-size:.72rem;font-weight:650}
 .agenda-empty{margin:0;padding:22px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);text-align:center;line-height:1.65}
 @media(max-width:600px){
+ .team-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ .team-grid .member-card{padding:23px 18px}
+
  .agenda-page-heading{margin-bottom:24px}
  .agenda-panel{padding:16px}
  .agenda-item{grid-template-columns:62px minmax(0,1fr);gap:12px;padding:12px}
@@ -201,6 +204,17 @@ body.menu-open{overflow:hidden}
 .btn-teams.green{margin-top:24px;border:1px solid rgba(255,255,255,.65);background:#07111f;color:#fff}
 
 /* Team */
+.team-section-heading{display:flex;flex-direction:column;gap:10px;margin-bottom:26px}
+.team-section-heading h2{margin:0}
+.team-section-heading p{max-width:680px;margin:0;color:var(--text-muted);line-height:1.7}
+.team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}
+.team-grid .member-card{display:flex;flex-direction:column;align-items:center;min-width:0;padding:26px 22px;text-align:center}
+.team-grid .member-photo{width:104px;height:104px;margin:0 auto 17px;border-width:3px}
+.team-grid .member-card h3{margin:0 0 8px;font-size:1.08rem;line-height:1.45}
+.team-grid .role{min-height:2.8em;margin:0;font-size:.9rem;line-height:1.55}
+.team-grid .dream-text{width:100%;margin:18px 0 12px;padding:13px 14px;line-height:1.6}
+.team-grid .social-links{margin-top:auto;padding-top:8px}
+.team-grid .btn-portfolio{margin-top:17px}
 .filter-team{display:flex;gap:10px;margin-bottom:25px;padding-bottom:10px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:rgba(96,165,250,.45) transparent}
 .filter-btn{flex:0 0 auto;padding:9px 18px;border:1px solid var(--border);border-radius:999px;background:rgba(255,255,255,.07);color:#e9f1fb;cursor:pointer;white-space:nowrap;font-size:.88rem;font-weight:650;transition:background .2s,border-color .2s}
 .filter-btn:hover,.filter-btn.active{border-color:rgba(73,151,255,.55);background:#075fc4;color:#fff}
@@ -241,6 +255,8 @@ footer{background:#03050a;border-top:1px solid var(--border)}
 @media(min-width:1200px){.desktop-nav{display:flex}.hamburger{display:none}}
 @media(min-width:992px) and (max-width:1199px){.top-bar{padding-inline:28px}.desktop-nav{display:none}.hamburger{display:inline-flex}}
 @media(max-width:991px){
+ .team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+
  :root{--header-height:72px}.desktop-nav{display:none}
  .main-container{margin-top:calc(var(--header-height) + 22px)}
  .hero{display:block;height:auto;min-height:0;padding:54px 0 48px}
@@ -548,7 +564,11 @@ footer{background:#03050a;border-top:1px solid var(--border)}
             </section>
 
             <section id="page-team" class="page">
-                <div class="section-header"><h2>Notre Équipe</h2></div>
+                <header class="team-section-heading">
+                    <span class="section-eyebrow">LES TALENTS DE TECH-STONE ONE</span>
+                    <h2>Notre équipe</h2>
+                    <p>Découvrez les personnes qui contribuent à nos projets, à notre innovation et au développement de Tech-Stone One.</p>
+                </header>
                 <div class="filter-team" role="group" aria-label="Filtrer l'équipe">
                     <button type="button" class="filter-btn active" data-filter="all">Tous</button>
                     <button type="button" class="filter-btn" data-filter="web">Web Dev</button>
@@ -558,7 +578,7 @@ footer{background:#03050a;border-top:1px solid var(--border)}
                     <button type="button" class="filter-btn" data-filter="academy">Academy & Leadership</button>
                 </div>
                 <p class="team-empty" id="team-empty" role="status" hidden>Aucun membre dans cette catégorie pour le moment.</p>
-                <div class="grid" id="team-list">
+                <div class="team-grid" id="team-list">
                     <div class="card member-card" data-role="web">
                         <img src="image/PDG.jpeg" class="member-photo" alt="Ngoy Wa Banza Pierre" width="85" height="85" loading="lazy">
                         <h3>Ngoy Wa Banza Pierre (CEO)</h3>
