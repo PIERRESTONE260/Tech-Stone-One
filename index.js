@@ -332,6 +332,7 @@
                                         (m.motivation ? '<div class="dream-text">' + esc(m.motivation) + '</div>' : '') +
                                         '<div class="social-links">' +
                                         (github ? '<a href="' + esc(github) + '" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>' : '') +
+                                        (linkedin ? '<a href="' + esc(linkedin) + '" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>' : '') +
                                         (portfolio ? '<a href="' + esc(portfolio) + '" target="_blank" rel="noopener noreferrer" aria-label="Portfolio"><i class="fas fa-globe"></i></a>' : '') +
                                         '</div></article>';
                                 }).join('');
