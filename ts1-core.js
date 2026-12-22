@@ -159,7 +159,7 @@
         return el('div', { class: 'auth-wrap' },
             el('div', { class: 'auth-card' },
                 el('div', { class: 'brand' },
-                    el('img', { src: 'logo.svg', alt: '', width: '38', height: '38' }),
+                    el('img', { src: 'logo-officiel.png', alt: '', width: '38', height: '38' }),
                     el('strong', { text: title })),
                 ...content));
     }
@@ -222,17 +222,17 @@
 
             const { data, error } = await TS1.sb
                 .from('profiles')
-                .select('id,email,full_name,title,role,pole,active')
+                .select('id,email,full_name,title,role,pole,active,admin_access')
                 .eq('id', session.user.id)
                 .maybeSingle();
 
             const allowedRoles = opts.roles || ['direction'];
-            if (error || !data || !data.active || !allowedRoles.includes(data.role)) {
+            if (error || !data || !data.active || !allowedRoles.includes(data.role) || (opts.requireAdminAccess && !data.admin_access)) {
                 await TS1.sb.auth.signOut();
                 showLogin();
                 const reason = error
                     ? 'Impossible de vérifier votre profil. Réessayez ou contactez la direction.'
-                    : 'Votre compte est inactif ou ne possède pas les droits nécessaires.';
+                    : (opts.requireAdminAccess && data && !data.admin_access ? 'L’accès administrateur ne vous a pas été accordé par le CEO.' : 'Votre compte est inactif ou ne possède pas les droits nécessaires.');
                 showMessage(reason, 'err');
                 return;
             }
