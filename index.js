@@ -43,6 +43,7 @@
             }
 
             var memo = {};
+            var centralSiteContent = null;
             function loadOnce(key, path, fallback) {
                 if (!memo[key]) {
                     memo[key] = !API
@@ -155,6 +156,7 @@
             /* ---------- ACTUALITÉS INTERNES ---------- */
             function loadInternalNews() {
                 var container = document.getElementById('internal-news-container');
+                if (centralSiteContent && Array.isArray(centralSiteContent.news)) return;
                 loadOnce('news', 'news?select=title,description,image_url,source&order=created_at.desc&limit=24', NEWS_FALLBACK)
                     .then(function (res) {
                         if (!res.rows.length) {
@@ -214,6 +216,7 @@
             }
 
             function loadAgenda() {
+                if (centralSiteContent && Array.isArray(centralSiteContent.agenda)) { renderAgenda(centralSiteContent.agenda); return; }
                 loadOnce('agenda', 'agenda_events?select=title,description,starts_on&order=starts_on.asc&limit=200', AGENDA_FALLBACK)
                     .then(function (res) { renderAgenda(res.rows); })
                     .catch(function () { renderAgenda([]); });
@@ -235,6 +238,7 @@
             }
 
             function loadProjects() {
+                if (centralSiteContent && Array.isArray(centralSiteContent.projects)) return;
                 if (!API) return;
                 var grid = document.getElementById('projects-grid');
                 loadOnce('projects', 'projects?select=title,description,image_url,live_url,source_url&order=created_at.desc&limit=60', null)
