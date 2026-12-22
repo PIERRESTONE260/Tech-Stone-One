@@ -207,14 +207,23 @@ body.menu-open{overflow:hidden}
 .team-section-heading{display:flex;flex-direction:column;gap:10px;margin-bottom:26px}
 .team-section-heading h2{margin:0}
 .team-section-heading p{max-width:680px;margin:0;color:var(--text-muted);line-height:1.7}
-.team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}
-.team-grid .member-card{display:flex;flex-direction:column;align-items:center;min-width:0;padding:26px 22px;text-align:center}
-.team-grid .member-photo{width:104px;height:104px;margin:0 auto 17px;border-width:3px}
-.team-grid .member-card h3{margin:0 0 8px;font-size:1.08rem;line-height:1.45}
-.team-grid .role{min-height:2.8em;margin:0;font-size:.9rem;line-height:1.55}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:22px;align-items:stretch;width:100%;margin:0 auto clamp(42px,6vw,66px)}
+.team-grid .member-card{display:flex;flex-direction:column;align-items:center;min-width:0;min-height:100%;padding:28px 24px;text-align:center}
+.team-grid .member-photo{width:108px;height:108px;flex:0 0 auto;margin:0 auto 18px;border-width:3px}
+.team-grid .member-card h3{width:100%;margin:0 0 9px;font-size:1.08rem;line-height:1.45;overflow-wrap:anywhere}
+.team-grid .role{width:100%;min-height:2.8em;margin:0;font-size:.9rem;line-height:1.55}
 .team-grid .dream-text{width:100%;margin:18px 0 12px;padding:13px 14px;line-height:1.6}
 .team-grid .social-links{margin-top:auto;padding-top:8px}
 .team-grid .btn-portfolio{margin-top:17px}
+@media(min-width:601px) and (max-width:991px){
+ .team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+}
+@media(max-width:600px){
+ .team-grid{grid-template-columns:minmax(0,1fr);gap:15px;margin-bottom:42px}
+ .team-grid .member-card{padding:24px 20px}
+ .team-grid .member-photo{width:96px;height:96px}
+ .team-grid .role{min-height:0}
+}
 .filter-team{display:flex;gap:10px;margin-bottom:25px;padding-bottom:10px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:rgba(96,165,250,.45) transparent}
 .filter-btn{flex:0 0 auto;padding:9px 18px;border:1px solid var(--border);border-radius:999px;background:rgba(255,255,255,.07);color:#e9f1fb;cursor:pointer;white-space:nowrap;font-size:.88rem;font-weight:650;transition:background .2s,border-color .2s}
 .filter-btn:hover,.filter-btn.active{border-color:rgba(73,151,255,.55);background:#075fc4;color:#fff}
