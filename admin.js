@@ -731,6 +731,33 @@
       const taskAssignee = el('select', {}, el('option', { value: '', text: 'Non attribuée' }), ...profiles.map(p => el('option', { value: p.id, text: p.full_name || p.email })));
       const dueDate = el('input', { type: 'date' });
       const taskList = el('div', { class: 'workspace-admin-tasks' });
+      const fileInput = el('input', { type: 'file' });
+      const fileUpload = el('button', { type: 'button', class: 'btn primary sm', text: 'Déposer un document' });
+      const fileList = el('div', { class: 'workspace-admin-tasks' });
+      const report = el('div', { class: 'project-admin-report' });
+      let projectFiles = [];
+      const refreshFiles = () => fileList.replaceChildren(...(projectFiles.length ? projectFiles.map(file => el('div', { class: 'workspace-admin-row' },
+        el('span', {}, el('strong', { text: file.file_name }), el('small', { text: 'Déposé le ' + new Date(file.created_at).toLocaleDateString('fr-FR') })),
+        el('button', { type: 'button', class: 'btn ghost sm', text: 'Télécharger', onclick: async () => {
+          const signed = await sb.storage.from('ts1-project-deliverables').createSignedUrl(file.file_url, 90);
+          if (signed.error) { toast('Téléchargement impossible : ' + signed.error.message, 'err'); return; }
+          window.open(signed.data.signedUrl, '_blank', 'noopener');
+        } })
+      )) : [emptyBox('Aucun livrable déposé pour ce projet.')]));
+      fileUpload.onclick = async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) { toast('Sélectionnez un document.', 'err'); return; }
+        if (file.size > 25 * 1024 * 1024) { toast('Le fichier dépasse 25 Mo.', 'err'); return; }
+        fileUpload.disabled = true;
+        const path = String(project.id) + '/' + user.id + '/' + Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const uploaded = await sb.storage.from('ts1-project-deliverables').upload(path, file, { upsert: false });
+        if (uploaded.error) { fileUpload.disabled = false; toast('Dépôt impossible : ' + uploaded.error.message, 'err'); return; }
+        const saved = await sb.from('project_files').insert({ project_key: String(project.id), user_id: user.id, file_name: file.name, file_url: path }).select().single();
+        fileUpload.disabled = false;
+        if (saved.error) { await sb.storage.from('ts1-project-deliverables').remove([path]); toast('Enregistrement impossible : ' + saved.error.message, 'err'); return; }
+        projectFiles.unshift(saved.data); refreshFiles(); fileInput.value = ''; toast('Document ajouté au projet.', 'ok');
+      };
+
       const refresh = () => {
         memberList.replaceChildren(...(memberships.length ? memberships.map(m => el('div', { class: 'workspace-admin-row' },
           el('span', {}, el('strong', { text: profileName(m.user_id) }), el('small', { text: m.role === 'lead' ? 'Responsable' : 'Membre' })),
@@ -772,11 +799,30 @@
         tasks.unshift(result.data); taskTitle.value = ''; taskDesc.value = ''; dueDate.value = ''; refresh();
         toast('Tâche créée et enregistrée.', 'ok');
       };
+      const [filesLoaded, taskReport] = await Promise.all([
+        sb.from('project_files').select('id,file_name,file_url,user_id,created_at').eq('project_key', String(project.id)).order('created_at', { ascending: false }),
+        sb.from('project_tasks').select('status').eq('project_key', String(project.id))
+      ]);
+      projectFiles = filesLoaded.data || [];
+      const reportTasks = taskReport.data || [];
+      const done = reportTasks.filter(t => t.status === 'done').length;
+      const blocked = reportTasks.filter(t => t.status === 'blocked').length;
+      const inProgress = reportTasks.filter(t => t.status === 'in_progress').length;
+      const percent = reportTasks.length ? Math.round(done / reportTasks.length * 100) : 0;
+      report.replaceChildren(
+        el('div', { class: 'project-report-metric' }, el('span', { text: 'Progression' }), el('strong', { text: percent + '%' })),
+        el('div', { class: 'project-report-metric' }, el('span', { text: 'Terminées' }), el('strong', { text: String(done) })),
+        el('div', { class: 'project-report-metric' }, el('span', { text: 'En cours' }), el('strong', { text: String(inProgress) })),
+        el('div', { class: 'project-report-metric' }, el('span', { text: 'Bloquées' }), el('strong', { text: String(blocked) }))
+      );
       refresh();
+      refreshFiles();
       const form = el('div', { class: 'project-admin-workspace' },
         el('div', { class: 'project-admin-summary' }, el('span', { class: 'eyebrow', text: 'ESPACE COLLABORATIF' }), el('h3', { text: project.title }), el('p', { class: 'dim', text: 'Affectez les membres et organisez le travail de ce projet.' })),
         el('section', { class: 'workspace-admin-section' }, el('h4', { text: 'Équipe du projet' }), el('div', { class: 'workspace-admin-add' }, addMemberSelect, roleSelect, addMemberButton), memberList),
-        el('section', { class: 'workspace-admin-section' }, el('h4', { text: 'Créer une tâche' }), taskForm, el('h4', { text: 'Tâches existantes' }), taskList)
+        el('section', { class: 'workspace-admin-section' }, el('h4', { text: 'Créer une tâche' }), taskForm, el('h4', { text: 'Tâches existantes' }), taskList),
+        el('section', { class: 'workspace-admin-section' }, el('h4', { text: 'Rapport de progression' }), report),
+        el('section', { class: 'workspace-admin-section' }, el('h4', { text: 'Documents & livrables' }), el('div', { class: 'workspace-admin-add' }, fileInput, fileUpload), fileList)
       );
       TS1.dialog('Gérer le projet · ' + project.title, form);
     }
