@@ -159,7 +159,7 @@
         return el('div', { class: 'auth-wrap' },
             el('div', { class: 'auth-card' },
                 el('div', { class: 'brand' },
-                    el('img', { src: 'logo-officiel.png', alt: '', width: '38', height: '38' }),
+                    el('img', { src: 'logo-officiel.jpg', alt: '', width: '38', height: '38' }),
                     el('strong', { text: title })),
                 ...content));
     }
