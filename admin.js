@@ -175,7 +175,11 @@
     function switchTab(id) {
       currentTab = id;
       navBtns.forEach(b => b.classList.toggle('active', b.dataset.id === id));
+      sidebar.classList.remove('open');
+      hamburgerBtn.setAttribute('aria-expanded', 'false');
       loadTabData(id);
+      mainContent.scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function loadTabData(id) {
@@ -710,7 +714,7 @@
       dlg = TS1.dialog(item ? 'Modifier l\'agenda' : 'Nouvel événement agenda', form);
     }
 
-    switchTab('live');
+    switchTab('dashboard');
   }
 
   const mount = () => {
