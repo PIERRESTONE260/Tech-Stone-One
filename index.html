@@ -257,6 +257,10 @@ body.menu-open{overflow:hidden}
 .project-actions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px;margin-top:auto;padding-top:22px}
 .project-source{display:inline-flex;align-items:center;gap:8px;min-height:40px;color:var(--text-muted);text-decoration:none;font-size:.84rem;font-weight:700}
 .project-source:hover{color:#83bdff}
+.project-actions .icon-action{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;border:1px solid rgba(131,189,255,.3);border-radius:12px;background:rgba(31,93,170,.12);color:#83bdff;font-size:1.12rem;text-decoration:none;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.project-actions .icon-action:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-2px)}
+.team-grid .btn-portfolio.icon-action{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:17px auto 0;padding:0;border-radius:12px;font-size:1.1rem}
+
 .btn-mini{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 13px;border:1px solid var(--accent);border-radius:9px;color:#83bdff;text-decoration:none;font-size:.8rem;font-weight:750;transition:background .2s,color .2s}
 .btn-mini:hover{background:var(--accent);color:#fff}
 display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:20px}
@@ -624,7 +628,7 @@ footer{background:#03050a;border-top:1px solid var(--border)}
                             <a href="https://github.com/PIERRESTONE260" target="_blank" rel="noopener noreferrer" aria-label="GitHub de Pierre"><i class="fab fa-github"></i></a>
                             <a href="https://www.linkedin.com/in/pierre-ngoy-wa-banza-7b5b8b1b2/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de Pierre"><i class="fas fa-briefcase"></i></a>
                         </div>
-                        <a href="https://pierrestone.netlify.app" class="btn-portfolio" target="_blank" rel="noopener noreferrer">Voir le Portfolio</a>
+                        <a href="https://pierrestone.netlify.app" class="btn-portfolio icon-action" target="_blank" rel="noopener noreferrer" aria-label="Voir le portfolio" title="Voir le portfolio"><i class="fas fa-globe" aria-hidden="true"></i></a>
                     </div>
                     <div class="card member-card" data-role="elec">
                         <img src="image/wanzire.jpeg" class="member-photo" alt="Wanzire Guy-Arthur" width="85" height="85" loading="lazy">
@@ -635,7 +639,7 @@ footer{background:#03050a;border-top:1px solid var(--border)}
                             <a href="https://github.com/24wv439si-Wanz/" target="_blank" rel="noopener noreferrer" aria-label="GitHub de Wanzire"><i class="fab fa-github"></i></a>
                             <a class="is-disabled" aria-disabled="true" tabindex="-1" title="Bientôt disponible" aria-label="LinkedIn de Wanzire (bientôt disponible)"><i class="fas fa-briefcase"></i></a>
                         </div>
-                        <a class="btn-portfolio is-disabled" aria-disabled="true" tabindex="-1" title="Bientôt disponible">Portfolio bientôt disponible</a>
+                        <a class="btn-portfolio icon-action is-disabled" aria-disabled="true" tabindex="-1" title="Portfolio bientôt disponible" aria-label="Portfolio bientôt disponible"><i class="fas fa-globe" aria-hidden="true"></i></a>
                     </div>
                     <div class="card member-card" data-role="market">
                         <img src="image/DM..jpeg" class="member-photo" alt="Kahasha Elie" width="85" height="85" loading="lazy">
@@ -646,7 +650,7 @@ footer{background:#03050a;border-top:1px solid var(--border)}
                             <a class="is-disabled" aria-disabled="true" tabindex="-1" title="Bientôt disponible" aria-label="GitHub de Kahasha (bientôt disponible)"><i class="fab fa-github"></i></a>
                             <a class="is-disabled" aria-disabled="true" tabindex="-1" title="Bientôt disponible" aria-label="LinkedIn de Kahasha (bientôt disponible)"><i class="fas fa-briefcase"></i></a>
                         </div>
-                        <a class="btn-portfolio is-disabled" aria-disabled="true" tabindex="-1" title="Bientôt disponible">Portfolio bientôt disponible</a>
+                        <a class="btn-portfolio icon-action is-disabled" aria-disabled="true" tabindex="-1" title="Portfolio bientôt disponible" aria-label="Portfolio bientôt disponible"><i class="fas fa-globe" aria-hidden="true"></i></a>
                     </div>
                 </div>
             </section>
@@ -667,8 +671,8 @@ footer{background:#03050a;border-top:1px solid var(--border)}
                             <h3>FilmsAll</h3>
                             <p class="muted-sm">Streaming pour le cinéma africain.</p>
                             <div class="project-actions">
-                                <a href="https://filmsall.netlify.app" class="btn-mini" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Voir le projet</a>
-                                <a href="https://github.com/PIERRESTONE260/filmsall" class="project-source" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> Code source</a>
+                                <a href="https://filmsall.netlify.app" class="btn-mini icon-action" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir FilmsAll" title="Ouvrir FilmsAll"><i class="fas fa-globe" aria-hidden="true"></i></a>
+                                <a href="https://github.com/PIERRESTONE260/filmsall" class="project-source icon-action" target="_blank" rel="noopener noreferrer" aria-label="Code source FilmsAll sur GitHub" title="Code source GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
                             </div>
                         </div>
                     </article>
@@ -680,8 +684,8 @@ footer{background:#03050a;border-top:1px solid var(--border)}
                             <h3>PulseChat</h3>
                             <p class="muted-sm">Une application de messagerie pour retrouver vos discussions et échanger en temps réel.</p>
                             <div class="project-actions">
-                                <a href="https://pulsechat-alpha.vercel.app" class="btn-mini" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Tester PulseChat</a>
-                                <a href="https://github.com/PIERRESTONE260/PulseChat" class="project-source" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> Code source GitHub</a>
+                                <a href="https://pulsechat-alpha.vercel.app" class="btn-mini icon-action" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir PulseChat" title="Ouvrir PulseChat"><i class="fas fa-globe" aria-hidden="true"></i></a>
+                                <a href="https://github.com/PIERRESTONE260/PulseChat" class="project-source icon-action" target="_blank" rel="noopener noreferrer" aria-label="Code source PulseChat sur GitHub" title="Code source GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
                             </div>
                         </div>
                     </article>
