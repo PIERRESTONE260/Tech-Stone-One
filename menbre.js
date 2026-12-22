@@ -69,13 +69,13 @@
         const sb = TS1.sb;
 
         const tools = el('div', { class: 'tools' },
-            profile.role === 'direction' ? el('a', { class: 'btn primary sm', href: 'Admin.html', text: 'Contrôle (Admin)' }) : null,
+            profile.admin_access ? el('a', { class: 'btn primary sm', href: 'Admin.html', text: 'Administrateur' }) : null,
             el('a', { class: 'btn ghost sm', href: 'index.html', text: 'Site public' }),
             el('button', { type: 'button', class: 'btn ghost sm', text: 'Mot de passe', onclick: () => TS1.openPasswordDialog() }),
             el('button', { type: 'button', class: 'btn ghost sm', text: 'Déconnexion', onclick: () => TS1.signOut() }));
 
         const header = el('header', { class: 'top' },
-            el('div', { class: 'brand' }, el('img', { src: 'logo.svg', alt: '', width: '34', height: '34' }), el('strong', { text: 'TS1 · Espace membre & collaboratif' })),
+            el('div', { class: 'brand' }, el('img', { src: 'logo-officiel.png', alt: '', width: '34', height: '34' }), el('strong', { text: 'TS1 · Espace membre & collaboratif' })),
             tools);
 
         const content = el('main', { class: 'wrap', id: 'main' }, el('p', { class: 'dim', text: 'Chargement…' }));
@@ -95,7 +95,7 @@
             el('h1', { text: 'Bonjour ' + (profile.full_name || user.email) }),
             profile.title ? el('span', { class: 'badge info', text: profile.title }) : null,
             profile.pole ? el('span', { class: 'badge', text: POLES[profile.pole] || profile.pole }) : null,
-            el('span', { class: 'badge ' + (profile.role === 'direction' ? 'ok' : ''), text: profile.role === 'direction' ? 'Direction & Leadership' : 'Membre' }));
+            el('span', { class: 'badge ' + (profile.role === 'direction' ? 'ok' : ''), text: profile.admin_access ? 'Direction & Leadership' : (profile.title || 'Membre') }));
 
         content.replaceChildren(
             hello,
