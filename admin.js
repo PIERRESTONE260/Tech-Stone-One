@@ -102,17 +102,18 @@
     persistedSnapshot = JSON.parse(JSON.stringify(appData));
 
     const tabs = [
-      { id: 'siteSettings', label: '🌐 Accueil & identité du site' },
-      { id: 'live', label: '🔴 Direct Academy' },
-      { id: 'videos', label: '📺 Replays & Formations' },
-      { id: 'expertises', label: '⚙️ Domaines d\'Expertise' },
-      { id: 'events', label: '🌟 Événements à la Une' },
-      { id: 'news', label: '📰 Actualités & Infos' },
-      { id: 'projects', label: '🚀 Réalisations & Projets' },
-      { id: 'agenda', label: '📅 Agenda & Notifications' },
-      { id: 'team', label: '👥 Équipe & Rôles' },
-      { id: 'manual', label: '📖 Manuel Interne & Leadership' },
-      { id: 'links', label: '🔗 Liens Internes' }
+      { id: 'dashboard', label: 'Tableau de bord', group: 'Pilotage' },
+      { id: 'projects', label: 'Projets & progression', group: 'Pilotage' },
+      { id: 'agenda', label: 'Agenda & réunions', group: 'Pilotage' },
+      { id: 'team', label: 'Équipe & rôles', group: 'Pilotage' },
+      { id: 'siteSettings', label: 'Accueil & identité', group: 'Site officiel' },
+      { id: 'expertises', label: 'Domaines d’expertise', group: 'Site officiel' },
+      { id: 'events', label: 'Événements à la une', group: 'Site officiel' },
+      { id: 'news', label: 'Actualités & informations', group: 'Site officiel' },
+      { id: 'live', label: 'Direct Academy', group: 'Academy' },
+      { id: 'videos', label: 'Replays & formations', group: 'Academy' },
+      { id: 'manual', label: 'Manuel interne', group: 'Ressources' },
+      { id: 'links', label: 'Liens internes', group: 'Ressources' }
     ];
 
     let currentTab = 'dashboard';
@@ -129,13 +130,17 @@
         el('div', { class: 'brand-badge' }, el('img', { src: 'logo-officiel.jpg', alt: 'TECH-STONE ONE' })),
         el('div', { class: 'brand-name', text: 'TS1 · Contrôle Total' })
       ),
-      el('div', { class: 'nav-title', text: 'Pilotage du Site Principal' }),
-      el('nav', { class: 'side-nav' }, navBtns),
+      ...['Pilotage', 'Site officiel', 'Academy', 'Ressources'].map(group =>
+        el('section', { class: 'nav-group' },
+          el('div', { class: 'nav-title', text: group === 'Pilotage' ? 'Centre de pilotage' : group }),
+          el('nav', { class: 'side-nav' }, navBtns.filter((btn, index) => tabs[index].group === group))
+        )
+      ),
       el('div', { class: 'side-foot' },
         el('div', { class: 'nav-title', text: 'Session' }),
         el('div', { class: 'who', text: user.email }),
-        el('a', { class: 'nav-btn', href: 'index.html', target: '_blank', text: '🌐 Voir le site public' }),
-        el('button', { type: 'button', class: 'nav-btn', text: 'Se déconnecter', onclick: () => TS1.signOut() })
+        el('a', { class: 'nav-btn', href: 'index.html', target: '_blank' }, el('i', { class: 'fa-solid fa-arrow-up-right-from-square' }), el('span', { text: 'Voir le site public' })),
+        el('button', { type: 'button', class: 'nav-btn', onclick: () => TS1.signOut() }, el('i', { class: 'fa-solid fa-right-from-bracket' }), el('span', { text: 'Se déconnecter' }))
       )
     );
 
@@ -143,13 +148,14 @@
       el('i', { class: 'fa-solid fa-bars' })
     );
 
-    hamburgerBtn.onclick = () => sidebar.classList.toggle('open');
+    hamburgerBtn.onclick = () => { sidebar.classList.toggle('open'); hamburgerBtn.setAttribute('aria-expanded', sidebar.classList.contains('open') ? 'true' : 'false'); };
 
     navBtns.forEach(btn => {
       const originalOnClick = btn.onclick;
       btn.onclick = () => {
         originalOnClick();
         sidebar.classList.remove('open');
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
       };
     });
 
