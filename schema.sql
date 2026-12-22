@@ -14,6 +14,7 @@ create table if not exists public.profiles (
   role text not null default 'membre' check (role in ('direction','membre')),
   pole text check (pole in ('web','design','elec','market','iot','academy')),
   active boolean not null default true,
+  admin_access boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -21,9 +22,14 @@ create or replace function public.is_direction() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
     select 1 from public.profiles
-    where id = auth.uid() and role = 'direction' and active
+    where id = auth.uid() and role = 'direction' and active and admin_access
   );
 $$;
+
+create or replace function public.is_ceo() returns boolean
+language sql stable security definer set search_path = '' as $
+  select exists (select 1 from public.profiles p where p.id = '16a635e8-aa73-44b9-b1c2-801cdd2905ae'::uuid and p.id = (select auth.uid()) and p.active);
+$;
 
 create or replace function public.is_member() returns boolean
 language sql stable security definer set search_path = public as $$
