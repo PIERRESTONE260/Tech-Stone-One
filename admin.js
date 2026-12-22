@@ -9,7 +9,7 @@
 
   function getAppData() {
     const defaultData = {
-      siteSettings: { kicker: 'TECHNOLOGIE · INNOVATION · DIVERSITÉ', title: 'Construire aujourd’hui les solutions de demain.', description: 'TECH-STONE ONE réunit la technologie, la créativité et le partage des compétences pour faire avancer les idées.' },
+      siteSettings: { kicker: 'TECHNOLOGIE · INNOVATION · DIVERSITÉ', title: 'Construire aujourd’hui les solutions de demain.', description: 'TECH-STONE ONE réunit la technologie, la créativité et le partage des compétences pour faire avancer les idées.', expertiseTitle: 'Nos domaines d’expertise', expertiseIntro: 'Des compétences complémentaires pour transformer les idées en solutions concrètes.', eventsTitle: 'Événements à la une', eventsIntro: 'Découvrez les projets et les initiatives qui font vivre notre communauté.', newsTitle: 'Nouvelles internes', teamTitle: 'Notre équipe', teamIntro: 'Découvrez les personnes qui contribuent à nos projets, à notre innovation et au développement de Tech-Stone One.', projectsTitle: 'Nos réalisations', projectsIntro: 'Découvrez quelques solutions et plateformes développées au sein de Tech-Stone One.', agendaTitle: 'Calendrier & agenda', manualTitle: 'Manuel Opérationnel Interne', contactTitle: 'Contact & Devis' },
       live: { 
         active: true, 
         title: 'Session Live Academy', 
@@ -172,16 +172,29 @@
         const data = appData.siteSettings || {};
         const kickerIn = el('input', { type: 'text', value: data.kicker || '', maxlength: 160 });
         const titleIn = el('input', { type: 'text', value: data.title || '', maxlength: 180 });
-        const descIn = el('textarea', { rows: 4, maxlength: 800 }, data.description || '');
+        const descIn = el('textarea', { rows: 3, maxlength: 800 }, data.description || '');
+        const fields = [
+          ['expertiseTitle', 'Titre — Expertises'], ['expertiseIntro', 'Introduction — Expertises'],
+          ['eventsTitle', 'Titre — Événements'], ['eventsIntro', 'Introduction — Événements'],
+          ['newsTitle', 'Titre — Actualités internes'], ['teamTitle', 'Titre — Équipe'],
+          ['teamIntro', 'Introduction — Équipe'], ['projectsTitle', 'Titre — Projets'],
+          ['projectsIntro', 'Introduction — Projets'], ['agendaTitle', 'Titre — Agenda'],
+          ['manualTitle', 'Titre — Manuel public'], ['contactTitle', 'Titre — Contact']
+        ];
+        const inputs = {};
         const form = el('form', { class: 'stack panel' },
-          el('h2', { text: 'Contenu principal de la page d’accueil' }),
+          el('h2', { text: 'Accueil, titres et introductions du site' }),
+          el('p', { class: 'dim', text: 'Modifiez les textes affichés sur les différentes pages publiques.' }),
           TS1.field('Texte de sur-titre', kickerIn), TS1.field('Titre principal', titleIn),
-          TS1.field('Description', descIn),
+          TS1.field('Description principale', descIn),
+          ...fields.map(([key, label]) => { inputs[key] = el('input', { type: 'text', value: data[key] || '', maxlength: 240 }); return TS1.field(label, inputs[key]); }),
           el('button', { type: 'submit', class: 'btn primary', text: 'Enregistrer et publier' })
         );
         form.onsubmit = e => {
           e.preventDefault();
-          appData.siteSettings = { kicker: kickerIn.value.trim(), title: titleIn.value.trim(), description: descIn.value.trim() };
+          const next = { kicker: kickerIn.value.trim(), title: titleIn.value.trim(), description: descIn.value.trim() };
+          fields.forEach(([key]) => { next[key] = inputs[key].value.trim(); });
+          appData.siteSettings = next;
           saveAppData(appData);
         };
         mainContent.replaceChildren(form);
