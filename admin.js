@@ -126,7 +126,7 @@
 
     const sidebar = el('aside', { class: 'side' },
       el('div', { class: 'brand' },
-        el('div', { class: 'brand-badge', text: 'T' }),
+        el('div', { class: 'brand-badge' }, el('img', { src: 'logo-officiel.jpg', alt: 'TECH-STONE ONE' })),
         el('div', { class: 'brand-name', text: 'TS1 · Contrôle Total' })
       ),
       el('div', { class: 'nav-title', text: 'Pilotage du Site Principal' }),
@@ -154,6 +154,14 @@
     });
 
     const mainContent = el('main', { class: 'content' });
+    const topbar = el('header', { class: 'admin-topbar' },
+      el('div', { class: 'admin-topbar-copy' },
+        el('h1', { text: 'Centre de Contrôle — Administration' }),
+        el('p', { text: 'Gestion globale de TECH-STONE ONE · Site, équipe, projets et contenus' })
+      ),
+      el('div', { class: 'admin-user' }, el('i', { class: 'fa-solid fa-user-shield' }), el('span', { text: user.email }))
+    );
+    mainContent.append(topbar);
     const layout = el('div', { class: 'shell' }, hamburgerBtn, sidebar, mainContent);
 
     app.replaceChildren(layout);
