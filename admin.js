@@ -40,7 +40,9 @@
         { id: 'a1', title: 'Soutenance de projet UDBL', starts_on: '2026-06-15', description: 'Présentation des prototypes smart campus.' }
       ],
       team: [
-        { id: 't1', full_name: 'Pierre Ngoy', email: 'CEO2705@gmail.com', role: 'Lead Developer', pole: 'Développement Web & PWA', motivation: 'Innover par le code en Afrique', github: 'https://github.com', portfolio: '#', active: true }
+        { id: 't1', full_name: 'Ngoy Wa Banza Pierre (CEO)', email: 'ceo2705@gmail.com', role: 'Développeur Web & Leader Fondateur', pole: 'Web Dev', category: 'web', photo_url: 'image/PDG.jpeg', motivation: 'Innover et guider avec vision pour faire avancer la technologie.', github: 'https://github.com/PIERRESTONE260', linkedin: 'https://www.linkedin.com/in/pierre-ngoy-wa-banza-7b5b8b1b2/', portfolio: 'https://pierrestone.netlify.app', active: true },
+        { id: 't2', full_name: 'Wanzire Guy-Arthur (DG)', email: '', role: 'Technicien IoT & Embarqué', pole: 'Électronique & IoT', category: 'elec', photo_url: 'image/wanzire.jpeg', motivation: 'Concevoir l’avenir par les systèmes connectés et l’électronique.', github: 'https://github.com/24wv439si-Wanz/', linkedin: '', portfolio: '', active: true },
+        { id: 't3', full_name: 'Kahasha Elie (DM)', email: '', role: 'Directeur Marketing', pole: 'Marketing', category: 'market', photo_url: 'image/DM..jpeg', motivation: 'Passionné par la conception, l’innovation et la recherche de solutions durables.', github: '', linkedin: '', portfolio: '', active: true }
       ],
       manual: `# Manuel Interne & Leadership - Tech-Stone One\n\n## 1. Vision\nTech-Stone One a pour mission de révolutionner le développement logiciel en République Démocratique du Congo.\n\n## 2. Pôles & Organisation\n- Pôle Développement\n- Pôle Design\n- Pôle IoT & Électronique\n- Pôle Marketing`,
       links: [
@@ -508,50 +510,40 @@
 
     function openTeamModal(item = null) {
       const nameIn = el('input', { type: 'text', required: true, value: item ? item.full_name : '' });
-      const emailIn = el('input', { type: 'email', required: true, value: item ? item.email : '' });
-      const roleIn = el('input', { type: 'text', required: true, value: item ? item.role : '', placeholder: 'Lead Developer, Designer...' });
-      const poleIn = el('input', { type: 'text', value: item ? item.pole || '' : '', placeholder: 'Développement Web, IoT...' });
+      const emailIn = el('input', { type: 'email', value: item ? item.email || '' : '' });
+      const roleIn = el('input', { type: 'text', required: true, value: item ? item.role : '' });
+      const poleIn = el('input', { type: 'text', value: item ? item.pole || '' : '' });
+      const categoryIn = el('select', { value: item ? item.category || 'web' : 'web' },
+        el('option', { value: 'web', text: 'Web Dev' }), el('option', { value: 'design', text: 'Design' }),
+        el('option', { value: 'elec', text: 'Électronique & IoT' }), el('option', { value: 'market', text: 'Marketing' }),
+        el('option', { value: 'academy', text: 'Academy & Leadership' }));
+      const photoIn = el('input', { type: 'text', value: item ? item.photo_url || '' : '', placeholder: 'image/photo.jpg ou URL HTTPS' });
       const motiIn = el('textarea', { rows: 2 }, item ? item.motivation || '' : '');
-      const ghIn = el('input', { type: 'url', value: item ? item.github || '' : '', placeholder: 'https://github.com/moncompte' });
-      const portIn = el('input', { type: 'url', value: item ? item.portfolio || '' : '', placeholder: 'https://monportfolio.netlify.app' });
-
+      const ghIn = el('input', { type: 'url', value: item ? item.github || '' : '' });
+      const liIn = el('input', { type: 'url', value: item ? item.linkedin || '' : '' });
+      const portIn = el('input', { type: 'url', value: item ? item.portfolio || '' : '' });
+      const activeIn = el('input', { type: 'checkbox', checked: !item || item.active !== false });
       const form = el('form', { class: 'stack' },
-        TS1.field('Nom complet', nameIn),
-        TS1.field('Adresse Email', emailIn),
-        TS1.field('Rôle principal', roleIn),
-        TS1.field('Pôle / Section', poleIn),
-        TS1.field('Motivations / Bio', motiIn),
-        TS1.field('Lien GitHub', ghIn),
-        TS1.field('Lien Portfolio / Projet personnel', portIn),
+        TS1.field('Nom complet', nameIn), TS1.field('Adresse Email (facultatif)', emailIn),
+        TS1.field('Rôle principal', roleIn), TS1.field('Pôle', poleIn), TS1.field('Catégorie de filtre', categoryIn),
+        TS1.field('Photo (chemin ou URL HTTPS)', photoIn), TS1.field('Biographie / Motivation', motiIn),
+        TS1.field('Lien GitHub', ghIn), TS1.field('Lien LinkedIn', liIn),
+        TS1.field('Portfolio', portIn), el('label', { class: 'check' }, activeIn, el('span', { text: 'Afficher ce membre sur le site public' })),
         el('button', { type: 'submit', class: 'btn primary', text: 'Enregistrer le membre' })
       );
-
       let dlg;
       form.onsubmit = e => {
         e.preventDefault();
         appData = getAppData();
-        const payload = {
-          id: item ? item.id : 't_' + Date.now(),
-          full_name: nameIn.value.trim(),
-          email: emailIn.value.trim(),
-          role: roleIn.value.trim(),
-          pole: poleIn.value.trim(),
-          motivation: motiIn.value.trim(),
-          github: ghIn.value.trim(),
-          portfolio: portIn.value.trim(),
-          active: true
-        };
-        if (item) {
-          appData.team = appData.team.map(m => m.id === item.id ? payload : m);
-        } else {
-          appData.team.unshift(payload);
-        }
-        saveAppData(appData);
-        toast('Membre de l\'équipe enregistré !', 'ok');
-        dlg.close();
-        loadTabData('team');
+        const payload = { id: item ? item.id : 't_' + Date.now(), full_name: nameIn.value.trim(),
+          email: emailIn.value.trim(), role: roleIn.value.trim(), pole: poleIn.value.trim(),
+          category: categoryIn.value, photo_url: photoIn.value.trim(), motivation: motiIn.value.trim(),
+          github: ghIn.value.trim(), linkedin: liIn.value.trim(), portfolio: portIn.value.trim(), active: activeIn.checked };
+        if (item) appData.team = appData.team.map(m => m.id === item.id ? payload : m);
+        else appData.team.unshift(payload);
+        saveAppData(appData); dlg.close(); loadTabData('team');
       };
-      dlg = TS1.dialog(item ? 'Modifier le membre' : 'Ajouter un membre à l\'équipe', form);
+      dlg = TS1.dialog(item ? 'Modifier le membre' : 'Ajouter un membre à l’équipe', form);
     }
 
     function openExpertiseModal(item = null) {
