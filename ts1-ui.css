@@ -298,3 +298,8 @@ dialog::backdrop{background:rgba(0,5,14,.78);backdrop-filter:blur(5px)}
 .member-record-document strong{font-size:.76rem}
 .member-record-document small{font-size:.66rem;color:var(--text-dim);margin-top:4px}
 @media(max-width:700px){.member-record-intro{grid-template-columns:1fr}.member-record-document{align-items:flex-start;flex-direction:column}.member-record-document .btn{width:100%}}
+
+
+.member-record-doc-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.member-record-doc-heading h3{margin:0}
+@media(max-width:600px){.member-record-doc-heading{align-items:stretch;flex-direction:column}.member-record-doc-heading .btn{width:100%}}
