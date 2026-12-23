@@ -268,3 +268,11 @@ dialog::backdrop{background:rgba(0,5,14,.78);backdrop-filter:blur(5px)}
 .project-report-metric span{font-size:.66rem;color:#9db0c9}
 .project-report-metric strong{font-size:1.25rem;color:#f2f7ff}
 @media(max-width:700px){.workspace-files-panel{grid-column:auto}.workspace-file-row{align-items:flex-start;flex-direction:column}.workspace-file-row .btn{width:100%}.project-admin-report{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Project activity timeline */
+.project-activity-feed{display:flex;flex-direction:column;gap:0;max-height:360px;overflow:auto}
+.project-activity-item{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:11px 2px;border-bottom:1px solid rgba(130,163,207,.12)}
+.project-activity-dot{width:9px;height:9px;margin:5px 0 0 2px;border-radius:50%;background:#48a2ff;box-shadow:0 0 0 4px rgba(45,139,239,.12)}
+.project-activity-item strong{display:block;font-size:.76rem;line-height:1.5;color:#e4eefb}
+.project-activity-item small{display:block;margin-top:4px;font-size:.65rem;color:#91a7c2}
