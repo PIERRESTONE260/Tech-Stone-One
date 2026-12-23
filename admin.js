@@ -308,10 +308,22 @@
         })();
       } else if (id === 'memberRecords') {
         const members = (appData.team || []).filter(m => m.active !== false);
+        const exportCsv = () => {
+          const columns = ['Nom complet','Fonction','Pôle','E-mail professionnel','Statut'];
+          const rows = members.map(m => [m.full_name || '', m.role || '', m.pole || '', m.email || '', m.active === false ? 'Inactif' : 'Actif']);
+          const quote = value => '"' + String(value).replace(/"/g, '""') + '"';
+          const csv = '\\uFEFF' + [columns, ...rows].map(row => row.map(quote).join(';')).join('\\r\\n');
+          const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+          const link = el('a', { href: url, download: 'registre_personnel_tech_stone_one.csv' });
+          document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+          toast('Registre Excel-compatible exporté. Les données privées et pièces jointes sont exclues.', 'ok');
+        };
         const toolbar = el('div', { class: 'toolbar' },
           el('div', {}, el('h2', { text: 'Dossiers administratifs du personnel' }),
             el('p', { class: 'dim', text: 'Registre confidentiel des informations et documents de chaque membre.' })),
-          el('span', { class: 'project-status', text: members.length + ' membre(s) actif(s)' }));
+          el('div', { class: 'actions' },
+            el('button', { type: 'button', class: 'btn primary', text: 'Exporter Excel', onclick: exportCsv }),
+            el('span', { class: 'project-status', text: members.length + ' membre(s) actif(s)' })));
         const search = el('input', { type: 'search', placeholder: 'Rechercher un membre…', 'aria-label': 'Rechercher un membre' });
         const body = el('tbody');
         const table = el('div', { class: 'table-wrap member-record-table' }, el('table', {},
@@ -693,6 +705,22 @@
       dlg = TS1.dialog(item ? 'Modifier la formation' : 'Nouvelle formation & vidéo', form);
     }
 
+    function printMemberRecord(member, record, docs) {
+      const data = record && record.personal_data || {};
+      const esc = value => String(value || '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const labels = {
+        date_of_birth:'Date de naissance',phone:'Téléphone',email:'E-mail',address:'Adresse',
+        emergency_contact:'Contact à prévenir',position:'Fonction / poste',start_date:'Date d’entrée',status:'Statut administratif'
+      };
+      const detailRows = Object.entries(labels).map(([key,label]) =>
+        '<tr><th>' + esc(label) + '</th><td>' + esc(data[key] || (key === 'email' ? member.email : key === 'position' ? member.role : '')) + '</td></tr>').join('');
+      const docRows = docs.length ? docs.map(doc => '<tr><td>' + esc(doc.title || doc.file_name) + '</td><td>' + esc(doc.document_type) + '</td><td>' + esc(new Date(doc.created_at).toLocaleDateString('fr-FR')) + '</td></tr>').join('') : '<tr><td colspan="3">Aucun document indexé.</td></tr>';
+      const popup = window.open('', '_blank');
+      if (!popup) { toast('Autorisez les fenêtres pop-up pour générer la fiche PDF.', 'err'); return; }
+      popup.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Dossier - ' + esc(member.full_name) + '</title><style>body{font:14px Arial,sans-serif;color:#182334;margin:32px}h1{font-size:22px;margin:0 0 5px}p{color:#526174}.notice{padding:10px;background:#eef4fb;border:1px solid #d6e2ef;margin:18px 0}table{width:100%;border-collapse:collapse;margin:15px 0 25px}th,td{border:1px solid #d8e0e9;padding:9px;text-align:left}th{width:32%;background:#f3f6fa}.docs th{width:auto}@media print{body{margin:18mm}.notice{break-inside:avoid}}</style></head><body><h1>TECH-STONE ONE — Dossier administratif</h1><p>Fiche individuelle · Document confidentiel</p><div class="notice"><strong>' + esc(member.full_name) + '</strong><br>' + esc(member.role) + ' · ' + esc(member.pole) + '<br>Édité le ' + esc(new Date().toLocaleDateString('fr-FR')) + '</div><h2>Informations administratives</h2><table>' + detailRows + '</table><h2>Documents référencés</h2><table class="docs"><thead><tr><th>Intitulé</th><th>Catégorie</th><th>Date d’ajout</th></tr></thead><tbody>' + docRows + '</tbody></table><p>Les fichiers originaux ne sont pas incorporés à cette fiche. Ils restent dans le stockage privé de TECH-STONE ONE.</p><script>window.onload=()=>window.print();<\/script></body></html>');
+      popup.document.close();
+    }
+
     async function openMemberRecord(member) {
       const sb = TS1.sb;
       const key = String(member.id);
@@ -786,8 +814,9 @@
         }
         uploadBtn.disabled = false; uploadBtn.textContent = 'Ajouter le document';
       };
+      const printBtn = el('button', { type: 'button', class: 'btn ghost', text: 'Imprimer / PDF', onclick: () => printMemberRecord(member, record, docs) });
       const docsPanel = el('section', { class: 'member-record-doc-panel' },
-        el('h3', { text: 'Documents et pièces jointes' }),
+        el('div', { class: 'member-record-doc-heading' }, el('h3', { text: 'Documents et pièces jointes' }), printBtn),
         TS1.field('Catégorie', docType), TS1.field('Intitulé', title),
         TS1.field('Fichier (25 Mo maximum)', fileInput), uploadBtn, docsList);
       dlg.querySelector('.dlg-body').replaceChildren(form, docsPanel);
