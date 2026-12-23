@@ -104,6 +104,7 @@
     const tabs = [
       { id: 'dashboard', label: 'Tableau de bord', group: 'Pilotage' },
       { id: 'projects', label: 'Projets & progression', group: 'Pilotage' },
+      { id: 'performance', label: 'Suivi de l’équipe', group: 'Pilotage' },
       { id: 'agenda', label: 'Agenda & réunions', group: 'Pilotage' },
       { id: 'team', label: 'Équipe & rôles', group: 'Pilotage' },
       { id: 'siteSettings', label: 'Accueil & identité', group: 'Site officiel' },
@@ -119,7 +120,7 @@
     let currentTab = 'dashboard';
 
     const navBtns = tabs.map(t => {
-      const btn = el('button', { type: 'button', class: 'nav-btn', onclick: () => switchTab(t.id) }, el('i', { class: 'fa-solid ' + ({siteSettings:'fa-globe',live:'fa-tower-broadcast',videos:'fa-circle-play',expertises:'fa-layer-group',events:'fa-star',news:'fa-newspaper',projects:'fa-diagram-project',agenda:'fa-calendar-days',team:'fa-people-group',manual:'fa-book-open',links:'fa-link',dashboard:'fa-gauge-high'}[t.id] || 'fa-circle') }), el('span', { text: t.label }));
+      const btn = el('button', { type: 'button', class: 'nav-btn', onclick: () => switchTab(t.id) }, el('i', { class: 'fa-solid ' + ({siteSettings:'fa-globe',live:'fa-tower-broadcast',videos:'fa-circle-play',expertises:'fa-layer-group',events:'fa-star',news:'fa-newspaper',projects:'fa-diagram-project',performance:'fa-chart-line',agenda:'fa-calendar-days',team:'fa-people-group',manual:'fa-book-open',links:'fa-link',dashboard:'fa-gauge-high'}[t.id] || 'fa-circle') }), el('span', { text: t.label }));
       if (t.id === currentTab) btn.classList.add('active');
       btn.dataset.id = t.id;
       return btn;
@@ -218,6 +219,92 @@
           el('p', { class: 'overview-note', text: 'Le suivi collaboratif automatique sera connecté lorsque l’espace de travail des membres, les tâches et les livrables seront disponibles.' })
         );
         mainContent.replaceChildren(topbar, view);
+      } else if (id === 'performance') {
+        const projects = Array.isArray(appData.projects) ? appData.projects : [];
+        const projectNames = new Map(projects.map(p => [String(p.id), p.title || 'Projet sans titre']));
+        const metric = (label, value, note) => el('article', { class: 'metric-card' },
+          el('div', { class: 'metric-icon' }, el('i', { class: 'fa-solid fa-chart-simple' })),
+          el('span', { text: label }), el('strong', { text: String(value) }), el('small', { text: note }));
+        const view = el('section', { class: 'overview-page' },
+          el('div', { class: 'overview-welcome' },
+            el('div', {}, el('span', { class: 'eyebrow', text: 'INDICATEURS FACTUELS' }),
+              el('h2', { text: 'Suivi des activités de l’équipe' }),
+              el('p', { text: 'État des tâches, échéances et livrables à partir des espaces projets. Ces indicateurs décrivent le travail enregistré, sans noter les personnes.' })),
+            el('button', { type: 'button', class: 'btn primary', text: 'Actualiser', onclick: () => loadTabData('performance') })),
+          el('div', { class: 'metrics-grid', id: 'teamMetrics' },
+            metric('Tâches', '—', 'Chargement…'), metric('Terminées', '—', 'Chargement…'),
+            metric('En cours', '—', 'Chargement…'), metric('En retard', '—', 'Chargement…')),
+          el('div', { class: 'overview-grid' },
+            el('section', { class: 'overview-panel' }, el('div', { class: 'overview-heading' },
+              el('div', {}, el('h3', { text: 'État par projet' }), el('p', { text: 'Tâches enregistrées et tâches bloquées' }))),
+              el('div', { id: 'teamProjectStats' }, el('p', { class: 'empty-state', text: 'Chargement des projets…' }))),
+            el('section', { class: 'overview-panel' }, el('div', { class: 'overview-heading' },
+              el('div', {}, el('h3', { text: 'Répartition des tâches' }), el('p', { text: 'Par identifiant de membre assigné' }))),
+              el('div', { id: 'teamMemberStats' }, el('p', { class: 'empty-state', text: 'Chargement des tâches…' })))),
+          el('section', { class: 'overview-panel' },
+            el('div', { class: 'overview-heading' }, el('div', {}, el('h3', { text: 'Livrables récents' }), el('p', { text: 'Fichiers déposés dans les espaces projets' }))),
+            el('div', { id: 'teamRecentFiles' }, el('p', { class: 'empty-state', text: 'Chargement des livrables…' }))),
+          el('p', { class: 'overview-note', text: 'Les tâches sans date limite ne sont pas comptées comme en retard. Les membres sont identifiés par un identifiant abrégé lorsque leur nom ne peut pas être relié de façon fiable.' })
+        );
+        mainContent.replaceChildren(topbar, view);
+        (async () => {
+          const [tasksResult, filesResult] = await Promise.all([
+            TS1.sb.from('project_tasks').select('id,project_key,title,assigned_to,status,due_date,updated_at'),
+            TS1.sb.from('project_files').select('id,project_key,file_name,user_id,created_at').order('created_at', { ascending: false }).limit(12)
+          ]);
+          const metrics = view.querySelector('#teamMetrics');
+          const projectStats = view.querySelector('#teamProjectStats');
+          const memberStats = view.querySelector('#teamMemberStats');
+          const recentFiles = view.querySelector('#teamRecentFiles');
+          if (tasksResult.error) {
+            metrics.replaceChildren(el('p', { class: 'msg err', text: 'Lecture des tâches impossible : ' + tasksResult.error.message }));
+            projectStats.replaceChildren(); memberStats.replaceChildren(); recentFiles.replaceChildren();
+            return;
+          }
+          const tasks = tasksResult.data || [];
+          const today = new Date(); today.setHours(0,0,0,0);
+          const overdue = tasks.filter(t => t.status !== 'done' && t.due_date && new Date(t.due_date + 'T00:00:00') < today).length;
+          const done = tasks.filter(t => t.status === 'done').length;
+          const inProgress = tasks.filter(t => t.status === 'in_progress').length;
+          metrics.replaceChildren(
+            metric('Tâches enregistrées', tasks.length, 'Tous les projets accessibles à la direction'),
+            metric('Terminées', done, tasks.length ? Math.round(done / tasks.length * 100) + ' % des tâches' : 'Aucune tâche'),
+            metric('En cours', inProgress, 'Statut déclaré'),
+            metric('En retard', overdue, 'Échéance dépassée, hors tâches terminées'));
+          const grouped = projects.map(p => {
+            const own = tasks.filter(t => t.project_key === String(p.id));
+            return { title: p.title || 'Projet sans titre', total: own.length,
+              done: own.filter(t => t.status === 'done').length,
+              blocked: own.filter(t => t.status === 'blocked').length,
+              overdue: own.filter(t => t.status !== 'done' && t.due_date && new Date(t.due_date + 'T00:00:00') < today).length };
+          });
+          projectStats.replaceChildren(...(grouped.length ? grouped.map(p => el('article', { class: 'overview-project' },
+            el('div', { class: 'overview-project-top' }, el('strong', { text: p.title }),
+              el('span', { class: 'project-status', text: p.total ? p.done + '/' + p.total + ' terminées' : 'Aucune tâche' })),
+            el('div', { class: 'overview-project-foot' }, el('span', { text: p.blocked + ' bloquée(s) · ' + p.overdue + ' en retard' }))))
+            : [el('p', { class: 'empty-state', text: 'Aucun projet enregistré.' })]));
+          const byMember = new Map();
+          tasks.filter(t => t.assigned_to).forEach(t => {
+            const key = t.assigned_to;
+            const row = byMember.get(key) || { total: 0, done: 0, blocked: 0 };
+            row.total++; if (t.status === 'done') row.done++; if (t.status === 'blocked') row.blocked++;
+            byMember.set(key, row);
+          });
+          memberStats.replaceChildren(...(byMember.size ? Array.from(byMember.entries()).map(([id, data]) =>
+            el('article', { class: 'overview-project' },
+              el('div', { class: 'overview-project-top' }, el('strong', { text: 'Membre · ' + id.slice(0, 8) }),
+                el('span', { class: 'project-status', text: data.done + '/' + data.total + ' terminées' })),
+              el('div', { class: 'overview-project-foot' }, el('span', { text: data.blocked + ' tâche(s) bloquée(s)' }))))
+            : [el('p', { class: 'empty-state', text: 'Aucune tâche assignée à un membre.' })]));
+          const files = filesResult.data || [];
+          recentFiles.replaceChildren(...(files.length ? files.map(file =>
+            el('article', { class: 'overview-project' },
+              el('div', { class: 'overview-project-top' }, el('strong', { text: file.file_name || 'Livrable' }),
+                el('span', { class: 'project-status', text: projectNames.get(file.project_key) || 'Projet' })),
+              el('div', { class: 'overview-project-foot' }, el('span', { text: 'Déposé le ' + new Date(file.created_at).toLocaleString('fr-FR') }))))
+            : [el('p', { class: 'empty-state', text: 'Aucun livrable récent.' })]));
+          if (filesResult.error) recentFiles.replaceChildren(el('p', { class: 'msg err', text: 'Lecture des livrables impossible : ' + filesResult.error.message }));
+        })();
       } else if (id === 'siteSettings') {
         const data = appData.siteSettings || {};
         const kickerIn = el('input', { type: 'text', value: data.kicker || '', maxlength: 160 });
