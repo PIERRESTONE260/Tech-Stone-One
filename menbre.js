@@ -93,10 +93,10 @@
             const project = projects.find(p => String(p.id) === String(membership.project_key)) || { id: membership.project_key, title: 'Projet ' + membership.project_key, description: '' };
             const [tasksResult, messagesResult] = await Promise.all([
                 sb.from('project_tasks').select('*').eq('project_key', membership.project_key).order('created_at', { ascending: false }),
-                sb.from('project_messages').select('id,user_id,body,created_at').eq('project_key', membership.project_key).order('created_at', { ascending: true }).limit(40)
+                sb.from('project_messages').select('id,user_id,body,created_at').eq('project_key', membership.project_key).order('created_at', { ascending: false }).limit(40)
             ]);
             const tasks = tasksResult.data || [];
-            const messages = messagesResult.data || [];
+            const messages = (messagesResult.data || []).reverse();
             const filesResult = await sb.from('project_files').select('id,file_name,file_url,user_id,created_at').eq('project_key', membership.project_key).order('created_at', { ascending: false });
             const files = filesResult.data || [];
             const fileList = el('div', { class: 'workspace-file-list' });
@@ -155,8 +155,8 @@
                 if (result.error) { toast('Message non envoyé : ' + result.error.message, 'err'); return; }
                 messageInput.value = '';
                 toast('Message envoyé à l’équipe.', 'ok');
-                const updated = await sb.from('project_messages').select('id,user_id,body,created_at').eq('project_key', membership.project_key).order('created_at', { ascending: true }).limit(40);
-                if (!updated.error) discussion.replaceChildren(...updated.data.map(message => el('article', { class: 'workspace-message' }, el('small', { text: message.user_id === user.id ? 'Vous' : 'Membre du projet' }), el('p', { text: message.body }), el('time', { text: fmtDate(message.created_at) }))));
+                const updated = await sb.from('project_messages').select('id,user_id,body,created_at').eq('project_key', membership.project_key).order('created_at', { ascending: false }).limit(40);
+                if (!updated.error) discussion.replaceChildren(...updated.data.reverse().map(message => el('article', { class: 'workspace-message' }, el('small', { text: message.user_id === user.id ? 'Vous' : 'Membre du projet' }), el('p', { text: message.body }), el('time', { text: fmtDate(message.created_at) }))));
             };
             return el('article', { class: 'workspace-project-card' },
                 el('header', {}, el('div', {}, el('span', { class: 'eyebrow', text: 'ESPACE PROJET' }), el('h3', { text: project.title }), project.description ? el('p', { class: 'dim', text: project.description }) : null),
