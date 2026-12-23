@@ -276,3 +276,25 @@ dialog::backdrop{background:rgba(0,5,14,.78);backdrop-filter:blur(5px)}
 .project-activity-dot{width:9px;height:9px;margin:5px 0 0 2px;border-radius:50%;background:#48a2ff;box-shadow:0 0 0 4px rgba(45,139,239,.12)}
 .project-activity-item strong{display:block;font-size:.76rem;line-height:1.5;color:#e4eefb}
 .project-activity-item small{display:block;margin-top:4px;font-size:.65rem;color:#91a7c2}
+
+
+/* Confidential member administrative records */
+.member-record-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.7fr);align-items:end;gap:18px;margin-bottom:15px}
+.member-record-intro h3{font-size:.95rem;margin-bottom:5px}
+.member-record-intro p{font-size:.77rem;color:var(--text-dim);line-height:1.6}
+.member-record-table table{min-width:700px}
+.member-record-table td{font-size:.78rem}
+.member-record-form{margin-bottom:20px}
+.member-record-profile{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid var(--border-color);border-radius:12px;background:rgba(255,255,255,.025)}
+.member-record-profile img,.member-record-avatar{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:12px}
+.member-record-avatar{display:grid;place-items:center;background:rgba(30,123,225,.18);color:#9dccff;font-size:1.25rem;font-weight:800}
+.member-record-profile strong,.member-record-profile small{display:block}
+.member-record-profile small{margin-top:4px;color:var(--text-dim);font-size:.72rem}
+.member-record-form h3,.member-record-doc-panel h3{font-size:.9rem;margin:5px 0 12px}
+.member-record-doc-panel{padding:15px;border:1px solid var(--border-color);border-radius:12px;background:rgba(5,13,24,.45)}
+.member-record-documents{display:flex;flex-direction:column;gap:8px;margin-top:15px}
+.member-record-document{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid rgba(130,163,207,.14);border-radius:9px}
+.member-record-document strong,.member-record-document small{display:block;overflow-wrap:anywhere}
+.member-record-document strong{font-size:.76rem}
+.member-record-document small{font-size:.66rem;color:var(--text-dim);margin-top:4px}
+@media(max-width:700px){.member-record-intro{grid-template-columns:1fr}.member-record-document{align-items:flex-start;flex-direction:column}.member-record-document .btn{width:100%}}
