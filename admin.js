@@ -799,10 +799,17 @@
         tasks.unshift(result.data); taskTitle.value = ''; taskDesc.value = ''; dueDate.value = ''; refresh();
         toast('Tâche créée et enregistrée.', 'ok');
       };
-      const [filesLoaded, taskReport] = await Promise.all([
+      const [filesLoaded, taskReport, activityLoaded] = await Promise.all([
         sb.from('project_files').select('id,file_name,file_url,user_id,created_at').eq('project_key', String(project.id)).order('created_at', { ascending: false }),
-        sb.from('project_tasks').select('status').eq('project_key', String(project.id))
+        sb.from('project_tasks').select('status').eq('project_key', String(project.id)),
+        sb.from('project_activity').select('id,actor_id,activity_type,summary,created_at').eq('project_key', String(project.id)).order('created_at', { ascending: false }).limit(30)
       ]);
+      const activityPanel = el('div', { class: 'project-activity-feed' });
+      const activity = activityLoaded.data || [];
+      activityPanel.replaceChildren(...(activity.length ? activity.map(item => el('article', { class: 'project-activity-item' },
+        el('span', { class: 'project-activity-dot' }),
+        el('div', {}, el('strong', { text: item.summary }), el('small', { text: new Date(item.created_at).toLocaleString('fr-FR') }))
+      )) : [emptyBox('Aucune activité enregistrée pour le moment.')]));
       projectFiles = filesLoaded.data || [];
       const reportTasks = taskReport.data || [];
       const done = reportTasks.filter(t => t.status === 'done').length;
@@ -822,7 +829,8 @@
         el('section', { class: 'workspace-admin-section' }, el('h4', { text: 'Équipe du projet' }), el('div', { class: 'workspace-admin-add' }, addMemberSelect, roleSelect, addMemberButton), memberList),
         el('section', { class: 'workspace-admin-section' }, el('h4', { text: 'Créer une tâche' }), taskForm, el('h4', { text: 'Tâches existantes' }), taskList),
         el('section', { class: 'workspace-admin-section' }, el('h4', { text: 'Rapport de progression' }), report),
-        el('section', { class: 'workspace-admin-section' }, el('h4', { text: 'Documents & livrables' }), el('div', { class: 'workspace-admin-add' }, fileInput, fileUpload), fileList)
+        el('section', { class: 'workspace-admin-section' }, el('h4', { text: 'Documents & livrables' }), el('div', { class: 'workspace-admin-add' }, fileInput, fileUpload), fileList),
+        el('section', { class: 'workspace-admin-section' }, el('h4', { text: 'Journal d’activité' }), el('p', { class: 'dim', text: 'Historique des actions enregistrées dans cet espace projet.' }), activityPanel)
       );
       TS1.dialog('Gérer le projet · ' + project.title, form);
     }
