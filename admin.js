@@ -107,6 +107,7 @@
       { id: 'performance', label: 'Suivi de l’équipe', group: 'Pilotage' },
       { id: 'agenda', label: 'Agenda & réunions', group: 'Pilotage' },
       { id: 'team', label: 'Équipe & rôles', group: 'Pilotage' },
+      { id: 'memberRecords', label: 'Dossiers du personnel', group: 'Ressources' },
       { id: 'siteSettings', label: 'Accueil & identité', group: 'Site officiel' },
       { id: 'expertises', label: 'Domaines d’expertise', group: 'Site officiel' },
       { id: 'events', label: 'Événements à la une', group: 'Site officiel' },
@@ -120,7 +121,7 @@
     let currentTab = 'dashboard';
 
     const navBtns = tabs.map(t => {
-      const btn = el('button', { type: 'button', class: 'nav-btn', onclick: () => switchTab(t.id) }, el('i', { class: 'fa-solid ' + ({siteSettings:'fa-globe',live:'fa-tower-broadcast',videos:'fa-circle-play',expertises:'fa-layer-group',events:'fa-star',news:'fa-newspaper',projects:'fa-diagram-project',performance:'fa-chart-line',agenda:'fa-calendar-days',team:'fa-people-group',manual:'fa-book-open',links:'fa-link',dashboard:'fa-gauge-high'}[t.id] || 'fa-circle') }), el('span', { text: t.label }));
+      const btn = el('button', { type: 'button', class: 'nav-btn', onclick: () => switchTab(t.id) }, el('i', { class: 'fa-solid ' + ({siteSettings:'fa-globe',live:'fa-tower-broadcast',videos:'fa-circle-play',expertises:'fa-layer-group',events:'fa-star',news:'fa-newspaper',projects:'fa-diagram-project',performance:'fa-chart-line',agenda:'fa-calendar-days',team:'fa-people-group',memberRecords:'fa-folder-open',manual:'fa-book-open',links:'fa-link',dashboard:'fa-gauge-high'}[t.id] || 'fa-circle') }), el('span', { text: t.label }));
       if (t.id === currentTab) btn.classList.add('active');
       btn.dataset.id = t.id;
       return btn;
@@ -305,6 +306,36 @@
             : [el('p', { class: 'empty-state', text: 'Aucun livrable récent.' })]));
           if (filesResult.error) recentFiles.replaceChildren(el('p', { class: 'msg err', text: 'Lecture des livrables impossible : ' + filesResult.error.message }));
         })();
+      } else if (id === 'memberRecords') {
+        const members = (appData.team || []).filter(m => m.active !== false);
+        const toolbar = el('div', { class: 'toolbar' },
+          el('div', {}, el('h2', { text: 'Dossiers administratifs du personnel' }),
+            el('p', { class: 'dim', text: 'Registre confidentiel des informations et documents de chaque membre.' })),
+          el('span', { class: 'project-status', text: members.length + ' membre(s) actif(s)' }));
+        const search = el('input', { type: 'search', placeholder: 'Rechercher un membre…', 'aria-label': 'Rechercher un membre' });
+        const body = el('tbody');
+        const table = el('div', { class: 'table-wrap member-record-table' }, el('table', {},
+          el('thead', {}, el('tr', {}, ...['Membre','Fonction','Pôle','Dossier','Documents','Action'].map(label => el('th', { text: label })))),
+          body));
+        const renderRows = () => {
+          const term = search.value.trim().toLocaleLowerCase('fr');
+          const filtered = members.filter(m => [m.full_name,m.role,m.pole].join(' ').toLocaleLowerCase('fr').includes(term));
+          body.replaceChildren(...(filtered.length ? filtered.map(m => el('tr', {},
+            el('td', { 'data-label': 'Membre', text: m.full_name || 'Sans nom' }),
+            el('td', { 'data-label': 'Fonction', text: m.role || '—' }),
+            el('td', { 'data-label': 'Pôle', text: m.pole || '—' }),
+            el('td', { 'data-label': 'Dossier', text: 'Confidentiel' }),
+            el('td', { 'data-label': 'Documents', text: 'Voir la fiche' }),
+            el('td', { 'data-label': 'Action' }, el('button', { type: 'button', class: 'btn primary sm', text: 'Ouvrir le dossier', onclick: () => openMemberRecord(m) }))
+          )) : [el('tr', {}, el('td', { colspan: '6', class: 'empty', text: 'Aucun membre correspondant.' }))]));
+        };
+        search.addEventListener('input', renderRows);
+        renderRows();
+        mainContent.replaceChildren(toolbar, el('section', { class: 'panel member-record-intro' },
+          el('div', {}, el('h3', { text: 'Registre centralisé' }),
+            el('p', { text: 'Chaque ligne correspond à un membre. Ouvrez son dossier pour compléter ses informations et classer ses pièces.' })),
+          TS1.field('Filtrer les membres', search)), table,
+          el('p', { class: 'overview-note', text: 'Accès réservé à la direction. Les fichiers sont stockés dans un espace privé et accessibles par liens temporaires sécurisés.' }));
       } else if (id === 'siteSettings') {
         const data = appData.siteSettings || {};
         const kickerIn = el('input', { type: 'text', value: data.kicker || '', maxlength: 160 });
@@ -660,6 +691,106 @@
         loadTabData('videos');
       };
       dlg = TS1.dialog(item ? 'Modifier la formation' : 'Nouvelle formation & vidéo', form);
+    }
+
+    async function openMemberRecord(member) {
+      const sb = TS1.sb;
+      const key = String(member.id);
+      const loading = el('p', { class: 'dim', text: 'Chargement du dossier…' });
+      const dlg = TS1.dialog('Dossier administratif · ' + (member.full_name || 'Membre'), loading);
+      const [recordResult, docsResult] = await Promise.all([
+        sb.from('member_dossiers').select('*').eq('member_key', key).maybeSingle(),
+        sb.from('member_documents').select('*').eq('member_key', key).order('created_at', { ascending: false })
+      ]);
+      if (recordResult.error || docsResult.error) {
+        loading.className = 'msg err';
+        loading.textContent = 'Impossible de charger le dossier : ' + (recordResult.error || docsResult.error).message;
+        return;
+      }
+      const record = recordResult.data || {};
+      const data = record.personal_data || {};
+      const fields = [
+        ['date_of_birth','Date de naissance','date'],['phone','Téléphone','tel'],
+        ['email','E-mail','email'],['address','Adresse','text'],
+        ['emergency_contact','Contact à prévenir','text'],['position','Fonction / poste','text'],
+        ['start_date','Date d’entrée','date'],['status','Statut administratif','text']
+      ];
+      const inputs = {};
+      const form = el('form', { class: 'stack member-record-form' },
+        el('div', { class: 'member-record-profile' },
+          member.photo_url ? el('img', { src: member.photo_url, alt: 'Photo de ' + member.full_name }) : el('div', { class: 'member-record-avatar', text: (member.full_name || '?').slice(0,1).toUpperCase() }),
+          el('div', {}, el('strong', { text: member.full_name || 'Membre' }), el('small', { text: member.role || 'Fonction non précisée' }))),
+        el('h3', { text: 'Informations personnelles et administratives' }),
+        ...fields.map(([key,label,type]) => {
+          inputs[key] = el('input', { type, value: data[key] || (key === 'email' ? member.email || '' : key === 'position' ? member.role || '' : '') });
+          return TS1.field(label, inputs[key]);
+        }),
+        TS1.field('Notes administratives (accès direction uniquement)', el('textarea', { id: 'memberRecordNotes', rows: 3 }, record.notes || '')),
+        el('button', { type: 'submit', class: 'btn primary', text: 'Enregistrer les informations' })
+      );
+      form.onsubmit = async event => {
+        event.preventDefault();
+        const payload = {};
+        fields.forEach(([k]) => { payload[k] = inputs[k].value.trim(); });
+        const { data: auth } = await sb.auth.getUser();
+        const { error } = await sb.from('member_dossiers').upsert({
+          member_key: key, member_name: member.full_name || 'Membre',
+          personal_data: payload, notes: form.querySelector('#memberRecordNotes').value.trim(),
+          created_by: auth.user ? auth.user.id : null, updated_at: new Date().toISOString()
+        }, { onConflict: 'member_key' });
+        if (error) { toast('Enregistrement impossible : ' + error.message, 'err'); return; }
+        toast('Dossier administratif enregistré.', 'ok');
+      };
+      const docType = el('select', {},
+        ...[['identity','Pièce d’identité / passeport'],['passport_photo','Photo passeport'],['cv','CV'],['letter','Lettre'],['certificate','Diplôme / attestation'],['contract','Contrat / engagement'],['other','Autre document']].map(([v,l]) => el('option', { value: v, text: l })));
+      const title = el('input', { type: 'text', placeholder: 'Nom du document', required: true });
+      const fileInput = el('input', { type: 'file', accept: '.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.txt' });
+      const uploadBtn = el('button', { type: 'button', class: 'btn primary', text: 'Ajouter le document' });
+      const docsList = el('div', { class: 'member-record-documents' });
+      const renderDocs = docs => docsList.replaceChildren(...(docs.length ? docs.map(doc =>
+        el('article', { class: 'member-record-document' },
+          el('div', {}, el('strong', { text: doc.title || doc.file_name }),
+            el('small', { text: doc.document_type + ' · ' + new Date(doc.created_at).toLocaleDateString('fr-FR') })),
+          el('button', { type: 'button', class: 'btn ghost sm', text: 'Ouvrir', onclick: async () => {
+            const signed = await sb.storage.from('ts1-member-records').createSignedUrl(doc.storage_path, 90);
+            if (signed.error) { toast('Ouverture impossible : ' + signed.error.message, 'err'); return; }
+            window.open(signed.data.signedUrl, '_blank', 'noopener');
+          } })
+        )) : [el('p', { class: 'empty-state', text: 'Aucun document dans ce dossier.' })]));
+      let docs = docsResult.data || [];
+      renderDocs(docs);
+      uploadBtn.onclick = async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file || !title.value.trim()) { toast('Choisissez un fichier et indiquez son intitulé.', 'err'); return; }
+        if (file.size > 25 * 1024 * 1024) { toast('Le fichier dépasse 25 Mo.', 'err'); return; }
+        uploadBtn.disabled = true; uploadBtn.textContent = 'Envoi…';
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = key + '/' + Date.now() + '_' + safeName;
+        const uploaded = await sb.storage.from('ts1-member-records').upload(path, file, { upsert: false });
+        if (uploaded.error) {
+          toast('Envoi impossible : ' + uploaded.error.message, 'err');
+          uploadBtn.disabled = false; uploadBtn.textContent = 'Ajouter le document'; return;
+        }
+        const { data: auth } = await sb.auth.getUser();
+        const inserted = await sb.from('member_documents').insert({
+          member_key: key, title: title.value.trim(), document_type: docType.value,
+          storage_path: path, file_name: file.name, mime_type: file.type || null,
+          file_size: file.size, uploaded_by: auth.user ? auth.user.id : null
+        }).select('*').single();
+        if (inserted.error) {
+          await sb.storage.from('ts1-member-records').remove([path]);
+          toast('Fichier envoyé mais indexation impossible : ' + inserted.error.message, 'err');
+        } else {
+          docs = [inserted.data, ...docs]; renderDocs(docs); title.value = ''; fileInput.value = '';
+          toast('Document ajouté au dossier.', 'ok');
+        }
+        uploadBtn.disabled = false; uploadBtn.textContent = 'Ajouter le document';
+      };
+      const docsPanel = el('section', { class: 'member-record-doc-panel' },
+        el('h3', { text: 'Documents et pièces jointes' }),
+        TS1.field('Catégorie', docType), TS1.field('Intitulé', title),
+        TS1.field('Fichier (25 Mo maximum)', fileInput), uploadBtn, docsList);
+      dlg.querySelector('.dlg-body').replaceChildren(form, docsPanel);
     }
 
     function openTeamModal(item = null) {
