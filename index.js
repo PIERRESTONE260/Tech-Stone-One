@@ -316,12 +316,21 @@
                             var eventsBox = document.querySelector('.events-grid');
                             if (eventsBox) eventsBox.innerHTML = data.events.map(function (item) {
                                 var photo = safeImage(item.image_url);
+                                var gallery = Array.isArray(item.media) ? item.media.map(function (media) {
+                                    var mediaUrl = safeImage(media.url);
+                                    if (!mediaUrl) return '';
+                                    if (media.type === 'video') {
+                                        return '<div class="event-gallery-item event-gallery-video"><video controls preload="metadata" playsinline aria-label="' + esc(media.name || ('Vidéo de ' + (item.title || 'l’événement'))) + '"><source src="' + esc(mediaUrl) + '" type="' + esc(media.mime_type || 'video/mp4') + '"></video></div>';
+                                    }
+                                    return '<div class="event-gallery-item"><img src="' + esc(mediaUrl) + '" alt="' + esc(media.name || ('Photo de ' + (item.title || 'l’événement'))) + '" loading="lazy"></div>';
+                                }).join('') : '';
                                 return '<article class="card event-card">' +
-                                    (photo ? '<div class="event-media"><img src="' + esc(photo) + '" class="event-img" alt="' + esc(item.title || 'Événement') + '" loading="lazy">' +
-                                    '<span class="event-category">' + esc(item.badge || 'ÉVÉNEMENT') + '</span></div>' : '') +
+                                    ((photo || item.badge) ? '<div class="event-media">' + (photo ? '<img src="' + esc(photo) + '" class="event-img" alt="' + esc(item.title || 'Événement') + '" loading="lazy">' : '') +
+                                    (item.badge ? '<span class="event-category">' + esc(item.badge) + '</span>' : '') + '</div>' : '') +
                                     '<div class="event-content"><h3>' + esc(item.title || '') + '</h3>' +
                                     '<p class="muted-sm">' + esc(item.description || '') + '</p>' +
                                     (item.detail ? '<span class="event-detail">' + esc(item.detail) + '</span>' : '') +
+                                    (gallery ? '<div class="event-gallery" aria-label="Photos et vidéos de l’événement">' + gallery + '</div>' : '') +
                                     '</div></article>';
                             }).join('');
                         }
