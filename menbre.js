@@ -99,8 +99,11 @@
             const messages = (messagesResult.data || []).reverse();
             const filesResult = await sb.from('project_files').select('id,file_name,file_url,user_id,created_at').eq('project_key', membership.project_key).order('created_at', { ascending: false });
             const files = filesResult.data || [];
+            if (tasksResult.error) toast('Tâches non chargées pour ' + (project.title || membership.project_key) + '.', 'err');
+            if (messagesResult.error) toast('Discussion non chargée pour ' + (project.title || membership.project_key) + '.', 'err');
+            if (filesResult.error) toast('Livrables non chargés pour ' + (project.title || membership.project_key) + '.', 'err');
             const fileList = el('div', { class: 'workspace-file-list' });
-            const renderFiles = () => fileList.replaceChildren(...(files.length ? files.map(file => el('div', { class: 'workspace-file-row' },
+            const renderFiles = () => fileList.replaceChildren(...(filesResult.error ? [emptyBox('Les livrables sont temporairement indisponibles. Réessayez plus tard.')] : files.length ? files.map(file => el('div', { class: 'workspace-file-row' },
                 el('span', {}, el('i', { class: 'fa-solid fa-file-lines' }), el('strong', { text: file.file_name }), el('small', { text: 'Ajouté le ' + fmtDate(file.created_at) })),
                 el('button', { type: 'button', class: 'btn ghost sm', text: 'Télécharger', onclick: async () => {
                     const signed = await sb.storage.from('ts1-project-deliverables').createSignedUrl(file.file_url, 90);
@@ -129,7 +132,7 @@
                 if (saved.error) { await sb.storage.from('ts1-project-deliverables').remove([path]); toast('Enregistrement impossible : ' + saved.error.message, 'err'); return; }
                 files.unshift(saved.data); renderFiles(); fileInput.value = ''; toast('Livrable déposé.', 'ok');
             };
-            const taskList = tasks.length ? el('div', { class: 'workspace-task-list' }, tasks.map(task => {
+            const taskList = tasksResult.error ? emptyBox('Les tâches sont temporairement indisponibles. Réessayez plus tard.') : tasks.length ? el('div', { class: 'workspace-task-list' }, tasks.map(task => {
                 const status = el('select', { class: 'workspace-task-status', value: task.status },
                     el('option', { value: 'todo', text: 'À faire' }), el('option', { value: 'in_progress', text: 'En cours' }),
                     el('option', { value: 'blocked', text: 'Bloquée' }), el('option', { value: 'done', text: 'Terminée' }));
@@ -144,7 +147,7 @@
                         task.due_date ? el('small', { text: 'Échéance : ' + fmtDate(task.due_date) }) : null), status);
             })) : emptyBox('Aucune tâche attribuée pour le moment.');
             const discussion = el('div', { class: 'workspace-discussion' },
-                messages.length ? messages.map(message => el('article', { class: 'workspace-message' },
+                messagesResult.error ? emptyBox('La discussion est temporairement indisponible. Réessayez plus tard.') : messages.length ? messages.map(message => el('article', { class: 'workspace-message' },
                     el('small', { text: message.user_id === user.id ? 'Vous' : 'Membre du projet' }),
                     el('p', { text: message.body }), el('time', { text: fmtDate(message.created_at) }
                 ))) : emptyBox('Aucun échange pour le moment.'));
