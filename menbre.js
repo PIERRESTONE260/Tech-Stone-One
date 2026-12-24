@@ -218,6 +218,49 @@
         renderWorkspace({ profile, user });
     }
 
+
+    async function externalMissionsView(user) {
+        const sb = TS1.sb;
+        const result = await sb.from('external_missions')
+            .select('id,title,objective,instructions,questions,requirements,prohibited_commitments,scope_limits,status,created_at,accepted_at,external_collaborators(name,organization,country,contact_channel)')
+            .eq('assigned_to', user.id).order('created_at', { ascending: false });
+        if (result.error) return section('Relations & collaborations externes', emptyBox('Impossible de charger vos missions externes pour le moment.'));
+        const missions = result.data || [];
+        if (!missions.length) return section('Relations & collaborations externes', emptyBox('Aucune mission externe ne vous a été confiée.'));
+        const cards = missions.map(mission => {
+            const partner = mission.external_collaborators || {};
+            const statusLabel = {pending_acceptance:'À lire et accepter',accepted:'Mission acceptée',closed:'Mission clôturée',revoked:'Autorisation retirée'}[mission.status] || mission.status;
+            const details = el('div', { class: 'external-mission-details' },
+                el('p', {}, el('strong', { text: 'Objectif : ' }), mission.objective),
+                el('p', {}, el('strong', { text: 'Instructions : ' }), mission.instructions),
+                mission.questions ? el('p', {}, el('strong', { text: 'Questions à poser : ' }), mission.questions) : null,
+                mission.requirements ? el('p', {}, el('strong', { text: 'Éléments à clarifier : ' }), mission.requirements) : null,
+                mission.prohibited_commitments ? el('p', {}, el('strong', { text: 'Engagements interdits : ' }), mission.prohibited_commitments) : null,
+                mission.scope_limits ? el('p', {}, el('strong', { text: 'Limites de la mission : ' }), mission.scope_limits) : null
+            );
+            const accept = el('button', { type:'button', class:'btn primary', text:'Accepter la mission' });
+            accept.onclick = async () => {
+                if (!window.confirm('Confirmez-vous avoir lu et accepté toutes les instructions et limites de cette mission ?')) return;
+                accept.disabled = true;
+                const saved = await sb.from('external_missions').update({status:'accepted',accepted_at:new Date().toISOString(),updated_at:new Date().toISOString()})
+                    .eq('id',mission.id).eq('status','pending_acceptance');
+                if (saved.error) { accept.disabled=false; toast('Acceptation impossible : '+saved.error.message,'err'); return; }
+                mission.status='accepted'; accept.remove();
+                card.querySelector('.external-mission-status').textContent='Mission acceptée';
+                toast('Mission acceptée. La direction peut suivre votre prise en charge.','ok');
+            };
+            const card = el('article',{class:'external-mission-card'},
+                el('header',{},el('div',{},el('span',{class:'eyebrow',text:'MISSION EXTERNE'}),el('h3',{text:mission.title}),el('p',{class:'dim',text:[partner.name,partner.organization,partner.country].filter(Boolean).join(' · ')})),
+                    el('span',{class:'badge info external-mission-status',text:statusLabel})),
+                details,
+                mission.status==='pending_acceptance' ? el('div',{class:'external-mission-actions'},accept) :
+                    mission.status==='accepted' ? el('p',{class:'dim',text:'Les instructions sont validées. Le canal de communication externe sera activé selon le mode d’accès défini par la direction.'}) : null
+            );
+            return card;
+        });
+        return section('Relations & collaborations externes',el('div',{class:'external-mission-list'},cards));
+    }
+
     async function renderWorkspace({ profile, user }) {
         TS1.idleLogout(60);
         const sb = TS1.sb;
@@ -235,7 +278,7 @@
         const content = el('main', { class: 'wrap', id: 'main' }, el('p', { class: 'dim', text: 'Chargement…' }));
         app.replaceChildren(header, content);
 
-        const [live, links, manual, videos, stats, projectWorkspace] = await Promise.all([
+        const [live, links, manual, videos, stats, projectWorkspace, externalMissions] = await Promise.all([
             sb.from('academy_live').select('*').eq('id', 1).maybeSingle(),
             sb.from('internal_links').select('*').order('position'),
             sb.from('manual_sections').select('*').order('position'),
