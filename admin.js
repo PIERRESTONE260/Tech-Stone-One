@@ -664,7 +664,52 @@
             el('tbody', {}, rows.length ? rows : el('tr', {}, el('td', { colspan: '5', class: 'empty', text: 'Aucun membre enregistré.' })))
           )
         );
-        mainContent.replaceChildren(toolbar, table);
+        const accessSelect = el('select', {}, el('option', { value: '', text: 'Choisir un compte membre' }));
+        const accessStatus = el('p', { class: 'dim', text: 'Chargement des comptes…' });
+        const grantAccess = el('button', { type: 'button', class: 'btn primary sm', text: 'Autoriser la gestion des événements' });
+        const revokeAccess = el('button', { type: 'button', class: 'btn danger sm', text: 'Retirer cette autorisation' });
+        const accessPanel = el('section', { class: 'overview-panel event-access-panel' },
+          el('div', { class: 'overview-heading' }, el('div', {},
+            el('h3', { text: 'Autorisation du secrétaire aux événements' }),
+            el('p', { text: 'Le Président peut accorder au compte choisi un accès limité à la rubrique Événements.' }))),
+          TS1.field('Compte du secrétaire', accessSelect),
+          el('div', { class: 'event-access-actions' }, grantAccess, revokeAccess),
+          accessStatus
+        );
+        const refreshAccessProfiles = async () => {
+          const result = await TS1.sb.from('profiles').select('id,email,full_name,role,admin_access,active').eq('active', true).order('full_name');
+          if (result.error) {
+            accessStatus.textContent = 'Chargement impossible : ' + result.error.message;
+            return;
+          }
+          const profiles = result.data || [];
+          accessSelect.replaceChildren(el('option', { value: '', text: 'Choisir un compte membre' }),
+            ...profiles.filter(p => p.role !== 'direction').map(p => el('option', {
+              value: p.id,
+              text: (p.full_name || p.email || 'Membre') + (p.role === 'secretaire' && p.admin_access ? ' · accès événements actif' : '')
+            })));
+          accessStatus.textContent = 'Les autorisations sont contrôlées par Supabase. Seul le Président peut les modifier.';
+        };
+        grantAccess.onclick = async () => {
+          if (!accessSelect.value) { toast('Choisissez un compte membre.', 'err'); return; }
+          grantAccess.disabled = true;
+          const result = await TS1.sb.from('profiles').update({ role: 'secretaire', admin_access: true }).eq('id', accessSelect.value);
+          grantAccess.disabled = false;
+          if (result.error) { toast('Autorisation refusée : ' + result.error.message, 'err'); return; }
+          toast('Accès limité aux événements accordé.', 'ok');
+          refreshAccessProfiles();
+        };
+        revokeAccess.onclick = async () => {
+          if (!accessSelect.value) { toast('Choisissez un compte membre.', 'err'); return; }
+          revokeAccess.disabled = true;
+          const result = await TS1.sb.from('profiles').update({ role: 'membre', admin_access: false }).eq('id', accessSelect.value);
+          revokeAccess.disabled = false;
+          if (result.error) { toast('Retrait impossible : ' + result.error.message, 'err'); return; }
+          toast('Autorisation retirée.', 'ok');
+          refreshAccessProfiles();
+        };
+        refreshAccessProfiles();
+        mainContent.replaceChildren(toolbar, accessPanel, table);
       }
       // 9. MANUEL INTERNE & LEADERSHIP
       else if (id === 'manual') {
