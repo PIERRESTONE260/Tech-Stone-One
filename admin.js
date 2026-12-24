@@ -891,15 +891,50 @@
       const fileInput = el('input', { type: 'file', accept: '.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.txt' });
       const uploadBtn = el('button', { type: 'button', class: 'btn primary', text: 'Ajouter le document' });
       const docsList = el('div', { class: 'member-record-documents' });
+      let activePreviewUrl = null;
+      let dossierNodes = null;
+      const showDossier = () => {
+        if (activePreviewUrl) { URL.revokeObjectURL(activePreviewUrl); activePreviewUrl = null; }
+        if (dossierNodes) dlg.querySelector('.dlg-body').replaceChildren(...dossierNodes);
+      };
+      const openPrivateDocument = async doc => {
+        const body = dlg.querySelector('.dlg-body');
+        body.replaceChildren(el('p', { class: 'dim', text: 'Ouverture sécurisée du document…' }));
+        const result = await sb.storage.from('ts1-member-records').download(doc.storage_path);
+        if (result.error || !result.data) {
+          body.replaceChildren(el('p', { class: 'msg err', text: 'Ouverture impossible : ' + (result.error ? result.error.message : 'fichier introuvable') }),
+            el('button', { type: 'button', class: 'btn ghost', text: 'Retour au dossier', onclick: showDossier }));
+          return;
+        }
+        const blob = result.data;
+        const mime = doc.mime_type || blob.type || '';
+        const fileName = doc.file_name || doc.title || 'Document';
+        const back = el('button', { type: 'button', class: 'btn ghost', text: '← Retour au dossier', onclick: showDossier });
+        const heading = el('div', { class: 'member-record-preview-heading' },
+          el('div', {}, el('strong', { text: doc.title || fileName }),
+            el('small', { text: 'Aperçu confidentiel · document chargé dans cette page administrateur' })),
+          back
+        );
+        let viewer;
+        if (mime === 'application/pdf' || /\.pdf$/i.test(fileName)) {
+          activePreviewUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+          viewer = el('iframe', { class: 'member-record-pdf-preview', title: 'Aperçu du document confidentiel', src: activePreviewUrl + '#toolbar=0&navpanes=0&scrollbar=1' });
+        } else if (mime.startsWith('image/')) {
+          activePreviewUrl = URL.createObjectURL(blob);
+          viewer = el('img', { class: 'member-record-image-preview', src: activePreviewUrl, alt: 'Aperçu de ' + fileName });
+        } else {
+          viewer = el('div', { class: 'member-record-preview-unavailable' },
+            el('strong', { text: 'Aperçu intégré non disponible pour ce format.' }),
+            el('p', { text: 'Pour protéger la confidentialité, ce fichier ne sera pas ouvert dans un nouvel onglet ni téléchargé automatiquement. Ajoutez une version PDF du CV pour le consulter directement ici.' })
+          );
+        }
+        body.replaceChildren(heading, viewer);
+      };
       const renderDocs = docs => docsList.replaceChildren(...(docs.length ? docs.map(doc =>
         el('article', { class: 'member-record-document' },
           el('div', {}, el('strong', { text: doc.title || doc.file_name }),
             el('small', { text: doc.document_type + ' · ' + new Date(doc.created_at).toLocaleDateString('fr-FR') })),
-          el('button', { type: 'button', class: 'btn ghost sm', text: 'Ouvrir', onclick: async () => {
-            const signed = await sb.storage.from('ts1-member-records').createSignedUrl(doc.storage_path, 90);
-            if (signed.error) { toast('Ouverture impossible : ' + signed.error.message, 'err'); return; }
-            window.open(signed.data.signedUrl, '_blank', 'noopener');
-          } })
+          el('button', { type: 'button', class: 'btn ghost sm', text: 'Ouvrir dans l’administration', onclick: () => openPrivateDocument(doc) })
         )) : [el('p', { class: 'empty-state', text: 'Aucun document dans ce dossier.' })]));
       let docs = docsResult.data || [];
       renderDocs(docs);
@@ -935,7 +970,12 @@
         el('div', { class: 'member-record-doc-heading' }, el('h3', { text: 'Documents et pièces jointes' }), printBtn),
         TS1.field('Catégorie', docType), TS1.field('Intitulé', title),
         TS1.field('Fichier (25 Mo maximum)', fileInput), uploadBtn, docsList);
-      dlg.querySelector('.dlg-body').replaceChildren(form, docsPanel);
+      dossierNodes = [form, docsPanel];
+      dlg.querySelector('.dlg-body').replaceChildren(...dossierNodes);
+      dlg.addEventListener('close', () => {
+        if (activePreviewUrl) URL.revokeObjectURL(activePreviewUrl);
+        activePreviewUrl = null;
+      }, { once: true });
     }
 
     function openTeamModal(item = null) {
