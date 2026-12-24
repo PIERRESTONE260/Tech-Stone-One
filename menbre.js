@@ -109,12 +109,16 @@
                 } })
             )) : [emptyBox('Aucun livrable déposé.')]));
             renderFiles();
-            const fileInput = el('input', { type: 'file' });
+            const fileInput = el('input', { type: 'file', accept: '.pdf,.png,.jpg,.jpeg,.webp,.txt,.docx,.xlsx,.pptx,.zip,application/pdf,image/png,image/jpeg,image/webp,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip' });
             const uploadButton = el('button', { type: 'button', class: 'btn primary', text: 'Déposer un livrable' });
             uploadButton.onclick = async () => {
                 const file = fileInput.files && fileInput.files[0];
                 if (!file) { toast('Sélectionnez un fichier.', 'err'); return; }
                 if (file.size > 25 * 1024 * 1024) { toast('Le fichier dépasse la limite de 25 Mo.', 'err'); return; }
+                const allowedTypes = ['application/pdf','image/png','image/jpeg','image/webp','text/plain','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/zip'];
+                const allowedExtensions = ['pdf','png','jpg','jpeg','webp','txt','docx','xlsx','pptx','zip'];
+                const extension = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
+                if (!(allowedTypes.includes(file.type) || allowedExtensions.includes(extension))) { toast('Format non accepté. Utilisez PDF, image, TXT, DOCX, XLSX, PPTX ou ZIP.', 'err'); return; }
                 uploadButton.disabled = true;
                 const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
                 const path = membership.project_key + '/' + user.id + '/' + Date.now() + '_' + safeName;
