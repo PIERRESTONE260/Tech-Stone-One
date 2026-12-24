@@ -284,7 +284,8 @@
             sb.from('manual_sections').select('*').order('position'),
             sb.from('academy_videos').select('*').eq('published', true).order('recorded_on', { ascending: false }),
             sb.from('academy_stats').select('*').order('position'),
-            projectWorkspaceView(user)
+            projectWorkspaceView(user),
+            externalMissionsView(user)
         ]);
 
         [live, links, manual, videos, stats].forEach(r => { if (r.error) toast('Chargement partiel : ' + r.error.message, 'err'); });
@@ -300,6 +301,7 @@
             liveView(live.data),
             section('Liens de réunion & collaboration', linksView(links.data || [])),
             projectWorkspace,
+            externalMissions,
             section('Manuel opérationnel, IoT & Leadership', manualView(manual.data || [], user)),
             section('TS1 Academy • Replays & Formations (Code, IoT, Design)', videosView(videos.data || [])),
             statsView(stats.data || []));
