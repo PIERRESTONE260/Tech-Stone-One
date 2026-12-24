@@ -105,6 +105,7 @@
       { id: 'dashboard', label: 'Tableau de bord', group: 'Pilotage' },
       { id: 'projects', label: 'Projets & progression', group: 'Pilotage' },
       { id: 'performance', label: 'Suivi de l’équipe', group: 'Pilotage' },
+      { id: 'externalRelations', label: 'Relations externes', group: 'Pilotage' },
       { id: 'agenda', label: 'Agenda & réunions', group: 'Pilotage' },
       { id: 'team', label: 'Équipe & rôles', group: 'Pilotage' },
       { id: 'memberRecords', label: 'Dossiers du personnel', group: 'Ressources' },
@@ -121,7 +122,7 @@
     let currentTab = 'dashboard';
 
     const navBtns = tabs.map(t => {
-      const btn = el('button', { type: 'button', class: 'nav-btn', onclick: () => switchTab(t.id) }, el('i', { class: 'fa-solid ' + ({siteSettings:'fa-globe',live:'fa-tower-broadcast',videos:'fa-circle-play',expertises:'fa-layer-group',events:'fa-star',news:'fa-newspaper',projects:'fa-diagram-project',performance:'fa-chart-line',agenda:'fa-calendar-days',team:'fa-people-group',memberRecords:'fa-folder-open',manual:'fa-book-open',links:'fa-link',dashboard:'fa-gauge-high'}[t.id] || 'fa-circle') }), el('span', { text: t.label }));
+      const btn = el('button', { type: 'button', class: 'nav-btn', onclick: () => switchTab(t.id) }, el('i', { class: 'fa-solid ' + ({siteSettings:'fa-globe',live:'fa-tower-broadcast',videos:'fa-circle-play',expertises:'fa-layer-group',events:'fa-star',news:'fa-newspaper',projects:'fa-diagram-project',performance:'fa-chart-line',externalRelations:'fa-handshake',agenda:'fa-calendar-days',team:'fa-people-group',memberRecords:'fa-folder-open',manual:'fa-book-open',links:'fa-link',dashboard:'fa-gauge-high'}[t.id] || 'fa-circle') }), el('span', { text: t.label }));
       if (t.id === currentTab) btn.classList.add('active');
       btn.dataset.id = t.id;
       return btn;
@@ -184,7 +185,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function loadTabData(id) {
+    async function loadTabData(id) {
       appData = getAppData();
 
       // TABLEAU DE BORD — synthèse des données déjà disponibles
@@ -306,6 +307,74 @@
             : [el('p', { class: 'empty-state', text: 'Aucun livrable récent.' })]));
           if (filesResult.error) recentFiles.replaceChildren(el('p', { class: 'msg err', text: 'Lecture des livrables impossible : ' + filesResult.error.message }));
         })();
+
+      } else if (id === 'externalRelations') {
+        const sb=TS1.sb;
+        const [pr,mr]=await Promise.all([
+          sb.from('profiles').select('id,full_name,email').eq('active',true).eq('role','membre').order('full_name'),
+          sb.from('external_missions').select('id,title,status,created_at,assigned_to,external_collaborators(name,organization,country)').order('created_at',{ascending:false})
+        ]);
+        if(pr.error||mr.error){mainContent.replaceChildren(el('h2',{text:'Relations & collaborations externes'}),el('p',{class:'msg err',text:'Chargement impossible : '+(pr.error||mr.error).message}));return;}
+        const profiles=pr.data||[],missions=mr.data||[];
+        const memberName=id=>{const p=profiles.find(x=>x.id===id);return p?(p.full_name||p.email):'Membre';};
+        const partnerName=m=>[m.name,m.organization,m.country].filter(Boolean).join(' · ');
+        const contact=el('input',{type:'text',required:true,placeholder:'Nom du contact externe'});
+        const org=el('input',{type:'text',placeholder:'Entreprise / organisation'});
+        const email=el('input',{type:'email',placeholder:'Adresse e-mail'});
+        const country=el('input',{type:'text',placeholder:'Pays'});
+        const channel=el('select',{},el('option',{value:'email',text:'E-mail'}),el('option',{value:'phone',text:'Téléphone'}),el('option',{value:'whatsapp',text:'WhatsApp'}),el('option',{value:'other',text:'Autre'}));
+        const contactDetails=el('input',{type:'text',placeholder:'Coordonnée ou référence'});
+        const title=el('input',{type:'text',required:true,placeholder:'Titre de la mission'});
+        const assignee=el('select',{required:true},el('option',{value:'',text:'Choisir le membre autorisé'}),...profiles.map(p=>el('option',{value:p.id,text:(p.full_name||p.email)+' · '+p.email})));
+        const objective=el('textarea',{rows:2,required:true,placeholder:'Résultat attendu'});
+        const instructions=el('textarea',{rows:4,required:true,placeholder:'Quoi faire, quoi dire et étapes à suivre'});
+        const questions=el('textarea',{rows:2,placeholder:'Questions à poser'});
+        const requirements=el('textarea',{rows:2,placeholder:'Besoins et exigences à clarifier'});
+        const prohibited=el('textarea',{rows:2,placeholder:'Engagements à ne pas prendre'});
+        const limits=el('textarea',{rows:2,placeholder:'Périmètre et limites'});
+        const form=el('form',{class:'stack panel external-mission-form'},
+          el('h3',{text:'Créer une mission et désigner un interlocuteur'}),
+          el('p',{class:'dim',text:'Le membre doit accepter explicitement les consignes avant sa prise en charge.'}),
+          TS1.field('Nom du collaborateur externe',contact),TS1.field('Organisation',org),TS1.field('E-mail',email),TS1.field('Pays',country),
+          TS1.field('Canal de contact',channel),TS1.field('Coordonnée / référence',contactDetails),
+          TS1.field('Titre de la mission',title),TS1.field('Membre désigné',assignee),TS1.field('Objectif',objective),
+          TS1.field('Instructions détaillées',instructions),TS1.field('Questions à poser',questions),
+          TS1.field('Éléments à clarifier',requirements),TS1.field('Engagements interdits',prohibited),
+          TS1.field('Périmètre et limites',limits),
+          el('button',{type:'submit',class:'btn primary',text:'Envoyer la mission au membre'}));
+        form.onsubmit=async e=>{
+          e.preventDefault();
+          if(!assignee.value){toast('Désignez un membre autorisé.','err');return;}
+          const b=form.querySelector('button[type="submit"]');b.disabled=true;
+          const c=await sb.from('external_collaborators').insert({name:contact.value.trim(),organization:org.value.trim()||null,email:email.value.trim()||null,country:country.value.trim()||null,contact_channel:channel.value,contact_details:contactDetails.value.trim()||null}).select('id').single();
+          if(c.error){b.disabled=false;toast('Contact non enregistré : '+c.error.message,'err');return;}
+          const created=await sb.from('external_missions').insert({collaborator_id:c.data.id,assigned_to:assignee.value,assigned_by:user.id,title:title.value.trim(),objective:objective.value.trim(),instructions:instructions.value.trim(),questions:questions.value.trim()||null,requirements:requirements.value.trim()||null,prohibited_commitments:prohibited.value.trim()||null,scope_limits:limits.value.trim()||null}).select('id').single();
+          b.disabled=false;
+          if(created.error){toast('Contact enregistré, mission non créée : '+created.error.message,'err');return;}
+          toast('Mission envoyée au membre désigné.','ok');loadTabData('externalRelations');
+        };
+        const rows=missions.map(m=>{
+          const p=m.external_collaborators||{};
+          const status={pending_acceptance:'En attente',accepted:'Acceptée',closed:'Clôturée',revoked:'Révoquée'}[m.status]||m.status;
+          const actions=el('div',{class:'actions'});
+          if(m.status==='accepted')actions.append(el('button',{type:'button',class:'btn ghost sm',text:'Clôturer',onclick:async()=>{
+            const r=await sb.from('external_missions').update({status:'closed',closed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',m.id);
+            if(r.error){toast('Clôture impossible : '+r.error.message,'err');return;}loadTabData('externalRelations');
+          }}));
+          if(m.status==='pending_acceptance'||m.status==='accepted')actions.append(el('button',{type:'button',class:'btn danger sm',text:'Révoquer',onclick:async()=>{
+            if(!window.confirm('Retirer cette autorisation ?'))return;
+            const r=await sb.from('external_missions').update({status:'revoked',revoked_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',m.id);
+            if(r.error){toast('Révocation impossible : '+r.error.message,'err');return;}loadTabData('externalRelations');
+          }}));
+          return el('tr',{},el('td',{text:m.title}),el('td',{text:partnerName(p)}),el('td',{text:memberName(m.assigned_to)}),el('td',{text:status}),el('td',{text:new Date(m.created_at).toLocaleDateString('fr-FR')}),el('td',{},actions));
+        });
+        const table=el('div',{class:'table-wrap'},el('table',{},
+          el('thead',{},el('tr',{},...['Mission','Collaborateur','Membre désigné','Statut','Créée le','Actions'].map(t=>el('th',{text:t})))),
+          el('tbody',{},rows.length?rows:el('tr',{},el('td',{colspan:'6',class:'empty',text:'Aucune mission externe créée.'})))));
+        mainContent.replaceChildren(el('div',{class:'toolbar'},
+          el('div',{},el('h2',{text:'Relations & collaborations externes'}),el('p',{class:'dim',text:'La direction désigne un seul interlocuteur, fixe les limites et contrôle la mission.'})),
+          el('span',{class:'project-status',text:missions.length+' mission(s)'})),form,table,
+          el('p',{class:'overview-note',text:'Aucun chat privé entre membres n’est créé. Le canal de conversation externe sera raccordé après validation du mode d’accès du collaborateur.'}));
       } else if (id === 'memberRecords') {
         const members = (appData.team || []).filter(m => m.active !== false);
         const exportCsv = () => {
