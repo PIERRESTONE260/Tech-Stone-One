@@ -1020,6 +1020,13 @@
           if (item) appData.events = appData.events.map(x => x.id === item.id ? payload : x);
           else appData.events.unshift(payload);
           await saveAppData(appData);
+          const confirmation = await TS1.sb.from('site_content').select('content').eq('id', 'main').maybeSingle();
+          const savedEvent = confirmation.data && confirmation.data.content && Array.isArray(confirmation.data.content.events)
+            ? confirmation.data.content.events.find(x => x.id === eventId) : null;
+          if (confirmation.error || !savedEvent || savedEvent.title !== payload.title ||
+              (Array.isArray(savedEvent.media) ? savedEvent.media.length : 0) !== payload.media.length) {
+            throw new Error('La sauvegarde centrale n’a pas pu être confirmée.');
+          }
           const removed = mediaChecks.filter(x => !x.check.checked && x.media.path).map(x => x.media.path);
           if (removed.length) await TS1.sb.storage.from('ts1-event-media').remove(removed);
           toast('Événement et médias enregistrés.', 'ok');
