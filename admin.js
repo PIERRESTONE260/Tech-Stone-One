@@ -74,10 +74,10 @@
       const merged = Object.assign({}, current && current.content || {});
       changedKeys.forEach(key => { merged[key] = snapshot[key]; });
       const { data: authData } = await TS1.sb.auth.getUser();
-      const { error } = await TS1.sb.from('site_content').upsert({
-        id: 'main', content: merged, updated_at: new Date().toISOString(),
+      const { error } = await TS1.sb.from('site_content').update({
+        content: merged, updated_at: new Date().toISOString(),
         updated_by: authData.user ? authData.user.id : null
-      }, { onConflict: 'id' });
+      }).eq('id', 'main');
       if (error) throw error;
       persistedSnapshot = JSON.parse(JSON.stringify(data));
       toast('Rubrique enregistrée dans la base centrale.', 'ok');
@@ -101,7 +101,7 @@
     }
     persistedSnapshot = JSON.parse(JSON.stringify(appData));
 
-    const tabs = [
+    const allTabs = [
       { id: 'dashboard', label: 'Tableau de bord', group: 'Pilotage' },
       { id: 'projects', label: 'Projets & progression', group: 'Pilotage' },
       { id: 'performance', label: 'Suivi de l’équipe', group: 'Pilotage' },
@@ -119,7 +119,9 @@
       { id: 'links', label: 'Liens internes', group: 'Ressources' }
     ];
 
-    let currentTab = 'dashboard';
+    const isEventsSecretary = profile && profile.role === 'secretaire' && profile.admin_access === true;
+    const tabs = isEventsSecretary ? allTabs.filter(t => t.id === 'events') : allTabs;
+    let currentTab = isEventsSecretary ? 'events' : 'dashboard';
 
     const navBtns = tabs.map(t => {
       const btn = el('button', { type: 'button', class: 'nav-btn', onclick: () => switchTab(t.id) }, el('i', { class: 'fa-solid ' + ({siteSettings:'fa-globe',live:'fa-tower-broadcast',videos:'fa-circle-play',expertises:'fa-layer-group',events:'fa-star',news:'fa-newspaper',projects:'fa-diagram-project',performance:'fa-chart-line',externalRelations:'fa-handshake',agenda:'fa-calendar-days',team:'fa-people-group',memberRecords:'fa-folder-open',manual:'fa-book-open',links:'fa-link',dashboard:'fa-gauge-high'}[t.id] || 'fa-circle') }), el('span', { text: t.label }));
@@ -956,20 +958,79 @@
       const titleIn = el('input', { type: 'text', required: true, value: item ? item.title : '' });
       const badgeIn = el('input', { type: 'text', value: item ? item.badge || '' : '' });
       const descIn = el('textarea', { rows: 2 }, item ? item.description || '' : '');
-      const imageIn = el('input', { type: 'text', value: item ? item.image_url || '' : '', placeholder: 'Chemin image/ ou URL HTTPS' });
+      const imageIn = el('input', { type: 'text', value: item ? item.image_url || '' : '', placeholder: 'Chemin image/ ou URL HTTPS (facultatif)' });
       const detailIn = el('input', { type: 'text', value: item ? item.detail || '' : '' });
-      const form = el('form', { class: 'stack' }, TS1.field('Titre', titleIn), TS1.field('Badge / catégorie', badgeIn),
-        TS1.field('Description', descIn), TS1.field('Image (chemin ou URL HTTPS)', imageIn),
+      const mediaInput = el('input', { type: 'file', multiple: true, accept: 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime' });
+      const mediaHelp = el('p', { class: 'dim', text: 'Ajoutez plusieurs photos et vidéos (JPG, PNG, WebP, GIF, MP4, WebM ou MOV). Maximum 100 Mo par fichier et 12 médias par événement.' });
+      const existingMedia = Array.isArray(item && item.media) ? item.media : [];
+      const mediaChecks = existingMedia.map(media => {
+        const check = el('input', { type: 'checkbox', checked: true });
+        const label = el('label', { class: 'event-media-existing' }, check, el('span', { text: (media.type === 'video' ? 'Vidéo · ' : 'Photo · ') + (media.name || 'Média déjà publié') }));
+        return { media, check, label };
+      });
+      const existingWrap = el('div', { class: 'event-media-existing-list' },
+        ...(mediaChecks.length ? mediaChecks.map(x => x.label) : [el('p', { class: 'dim', text: 'Aucun média supplémentaire enregistré pour cet événement.' })]));
+      const uploadStatus = el('p', { class: 'dim', 'aria-live': 'polite', text: 'Les médias seront ajoutés à la publication après validation.' });
+      const saveButton = el('button', { type: 'submit', class: 'btn primary', text: item ? 'Enregistrer les modifications' : 'Publier l’événement' });
+      const form = el('form', { class: 'stack' },
+        TS1.field('Titre', titleIn), TS1.field('Badge / catégorie', badgeIn),
+        TS1.field('Description', descIn), TS1.field('Image principale (chemin ou URL HTTPS)', imageIn),
         TS1.field('Texte complémentaire', detailIn),
-        el('button', { type: 'submit', class: 'btn primary', text: 'Enregistrer' }));
+        el('div', { class: 'field' }, el('label', { text: 'Photos et vidéos de l’événement' }), mediaInput, mediaHelp),
+        el('div', { class: 'field' }, el('label', { text: 'Médias déjà publiés · décochez pour retirer' }), existingWrap),
+        uploadStatus, saveButton
+      );
       let dlg;
-      form.onsubmit = e => {
-        e.preventDefault(); appData = getAppData();
-        const payload = { id: item ? item.id : 'ev_' + Date.now(), title: titleIn.value.trim(),
-          badge: badgeIn.value.trim(), description: descIn.value.trim(), image_url: imageIn.value.trim(), detail: detailIn.value.trim() };
-        if (item) appData.events = appData.events.map(x => x.id === item.id ? payload : x);
-        else appData.events.unshift(payload);
-        saveAppData(appData); dlg.close(); loadTabData('events');
+      form.onsubmit = async e => {
+        e.preventDefault();
+        const selectedFiles = Array.from(mediaInput.files || []);
+        const keptMedia = mediaChecks.filter(x => x.check.checked).map(x => x.media);
+        if (keptMedia.length + selectedFiles.length > 12) {
+          toast('Un événement peut contenir au maximum 12 médias.', 'err');
+          return;
+        }
+        const allowed = ['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'];
+        const tooLarge = selectedFiles.find(file => file.size > 100 * 1024 * 1024);
+        const invalid = selectedFiles.find(file => !allowed.includes(file.type));
+        if (tooLarge || invalid) {
+          toast(tooLarge ? 'Un fichier dépasse la limite de 100 Mo.' : 'Format non autorisé pour les médias.', 'err');
+          return;
+        }
+        saveButton.disabled = true;
+        saveButton.textContent = 'Publication en cours…';
+        try {
+          appData = getAppData();
+          const eventId = item ? item.id : 'ev_' + Date.now();
+          const uploaded = [];
+          for (let index = 0; index < selectedFiles.length; index++) {
+            const file = selectedFiles[index];
+            uploadStatus.textContent = 'Envoi du média ' + (index + 1) + '/' + selectedFiles.length + ' : ' + file.name;
+            const safeName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || 'media';
+            const path = 'events/' + eventId + '/' + Date.now() + '_' + index + '_' + safeName;
+            const result = await TS1.sb.storage.from('ts1-event-media').upload(path, file, { contentType: file.type, upsert: false });
+            if (result.error) throw result.error;
+            const publicResult = TS1.sb.storage.from('ts1-event-media').getPublicUrl(path);
+            uploaded.push({ path, url: publicResult.data.publicUrl, type: file.type.startsWith('video/') ? 'video' : 'image', mime_type: file.type, name: file.name });
+          }
+          const payload = {
+            id: eventId, title: titleIn.value.trim(), badge: badgeIn.value.trim(),
+            description: descIn.value.trim(), image_url: imageIn.value.trim(), detail: detailIn.value.trim(),
+            media: keptMedia.concat(uploaded)
+          };
+          if (item) appData.events = appData.events.map(x => x.id === item.id ? payload : x);
+          else appData.events.unshift(payload);
+          await saveAppData(appData);
+          const removed = mediaChecks.filter(x => !x.check.checked && x.media.path).map(x => x.media.path);
+          if (removed.length) await TS1.sb.storage.from('ts1-event-media').remove(removed);
+          toast('Événement et médias enregistrés.', 'ok');
+          dlg.close();
+          loadTabData('events');
+        } catch (error) {
+          toast('Publication impossible : ' + (error.message || 'erreur inconnue'), 'err');
+          saveButton.disabled = false;
+          saveButton.textContent = item ? 'Enregistrer les modifications' : 'Publier l’événement';
+          uploadStatus.textContent = 'Vérifiez votre connexion et réessayez.';
+        }
       };
       dlg = TS1.dialog(item ? 'Modifier l’événement' : 'Nouvel événement', form);
     }
@@ -1174,7 +1235,7 @@
       dlg = TS1.dialog(item ? 'Modifier l\'agenda' : 'Nouvel événement agenda', form);
     }
 
-    switchTab('dashboard');
+    switchTab(currentTab);
   }
 
   const mount = () => {
@@ -1188,7 +1249,7 @@
     TS1.authGate({
       root: app,
       title: 'Centre de contrôle Admin',
-      roles: ['direction'],
+      roles: ['direction', 'secretaire'],
       requireAdminAccess: true,
       subtitle: 'Pilotage complet, réel et synchronisé de Tech-Stone One.',
       onReady: adminView
