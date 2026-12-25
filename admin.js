@@ -383,7 +383,8 @@
           el('p',{class:'overview-note',text:'Aucun chat privé entre membres n’est créé. Le canal de conversation externe sera raccordé après validation du mode d’accès du collaborateur.'}));
       } else if (id === 'employeeRegistry') {
         const sb = TS1.sb;
-        const isCEO = profile && profile.role === 'direction';
+        const ceoPermission = await sb.rpc('is_ceo');
+        const isCEO = !ceoPermission.error && ceoPermission.data === true;
         const title = el('div', { class: 'toolbar' },
           el('div', {}, el('h2', { text: 'Registre général du personnel · Excel' }),
             el('p', { class: 'dim', text: 'Import manuel du classeur hors ligne. Les 15 feuilles sont conservées dans chaque dossier.' })),
@@ -797,6 +798,8 @@
       }
       // 8. ÉQUIPE & RÔLES
       else if (id === 'team') {
+        const ceoPermission = await TS1.sb.rpc('is_ceo');
+        const isCEO = !ceoPermission.error && ceoPermission.data === true;
         const items = appData.team;
         const toolbar = el('div', { class: 'toolbar' },
           el('h2', { text: 'Gestion de l\'Équipe & Rôles' }),
@@ -902,8 +905,8 @@
           refreshAccessProfiles();
         };
         refreshAccessProfiles();
-        refreshRegistryAccessProfiles();
-        mainContent.replaceChildren(toolbar, accessPanel, registryAccessPanel, table);
+        if (isCEO) refreshRegistryAccessProfiles();
+        mainContent.replaceChildren(toolbar, accessPanel, ...(isCEO ? [registryAccessPanel] : []), table);
       }
       // 9. MANUEL INTERNE & LEADERSHIP
       else if (id === 'manual') {
