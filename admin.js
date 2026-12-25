@@ -867,7 +867,9 @@
         revokeRegistryAccess.onclick = async () => {
           if (!registryAccessSelect.value) { toast('Choisissez un compte membre.', 'err'); return; }
           revokeRegistryAccess.disabled = true;
-          const result = await TS1.sb.from('profiles').update({ employee_registry_access: false }).eq('id', registryAccessSelect.value);
+          const current = await TS1.sb.from('profiles').select('admin_access').eq('id', registryAccessSelect.value).maybeSingle();
+          if (current.error) { revokeRegistryAccess.disabled = false; toast('Vérification des droits impossible : ' + current.error.message, 'err'); return; }
+          const result = await TS1.sb.from('profiles').update({ role: current.data && current.data.admin_access ? 'secretaire' : 'membre', employee_registry_access: false }).eq('id', registryAccessSelect.value);
           revokeRegistryAccess.disabled = false;
           if (result.error) { toast('Retrait impossible : ' + result.error.message, 'err'); return; }
           toast('Accès au registre retiré.', 'ok'); refreshRegistryAccessProfiles();
@@ -898,7 +900,9 @@
         revokeAccess.onclick = async () => {
           if (!accessSelect.value) { toast('Choisissez un compte membre.', 'err'); return; }
           revokeAccess.disabled = true;
-          const result = await TS1.sb.from('profiles').update({ role: 'membre', admin_access: false }).eq('id', accessSelect.value);
+          const current = await TS1.sb.from('profiles').select('employee_registry_access').eq('id', accessSelect.value).maybeSingle();
+          if (current.error) { revokeAccess.disabled = false; toast('Vérification des droits impossible : ' + current.error.message, 'err'); return; }
+          const result = await TS1.sb.from('profiles').update({ role: current.data && current.data.employee_registry_access ? 'secretaire' : 'membre', admin_access: false }).eq('id', accessSelect.value);
           revokeAccess.disabled = false;
           if (result.error) { toast('Retrait impossible : ' + result.error.message, 'err'); return; }
           toast('Autorisation retirée.', 'ok');
