@@ -290,11 +290,23 @@
 
         [live, links, manual, videos, stats].forEach(r => { if (r.error) toast('Chargement partiel : ' + r.error.message, 'err'); });
 
-        const hello = el('div', { class: 'hello' },
-            el('h1', { text: 'Bonjour ' + (profile.full_name || user.email) }),
-            profile.title ? el('span', { class: 'badge info', text: profile.title }) : null,
-            profile.pole ? el('span', { class: 'badge', text: POLES[profile.pole] || profile.pole }) : null,
-            el('span', { class: 'badge ' + (profile.role === 'direction' ? 'ok' : ''), text: profile.admin_access ? 'Direction & Leadership' : (profile.title || 'Membre') }));
+        const cleanLabel = value => {
+            const label = String(value == null ? '' : value).trim();
+            return !label || label.toLowerCase() === 'null' || label.toLowerCase() === 'undefined' ? '' : label;
+        };
+        const displayName = cleanLabel(profile.full_name) || cleanLabel(user.email) || 'Membre TS1';
+        const roleLabels = { direction: 'Direction', membre: 'Membre', secretaire: 'Secrétaire', vice_president: 'Vice-président' };
+        const titleLabel = cleanLabel(profile.title);
+        const hello = el('section', { class: 'hello member-welcome' },
+            el('div', { class: 'member-welcome-copy' },
+                el('span', { class: 'member-eyebrow', text: 'ESPACE COLLABORATIF · TECH-STONE ONE' }),
+                el('h1', { text: 'Bonjour,' }),
+                el('p', { class: 'member-welcome-name', text: displayName }),
+                el('p', { class: 'member-welcome-subtitle', text: 'Retrouvez ici vos réunions, vos projets et vos ressources de travail.' })),
+            el('div', { class: 'member-welcome-badges' },
+                el('span', { class: 'badge info', text: roleLabels[profile.role] || 'Membre' }),
+                titleLabel ? el('span', { class: 'badge', text: titleLabel }) : null,
+                cleanLabel(profile.pole) ? el('span', { class: 'badge', text: POLES[profile.pole] || cleanLabel(profile.pole) }) : null));
 
         content.replaceChildren(
             hello,
