@@ -113,6 +113,7 @@
       { id: 'agenda', label: 'Agenda & réunions', group: 'Pilotage' },
       { id: 'team', label: 'Équipe & rôles', group: 'Pilotage' },
       { id: 'adminApprovals', label: 'Approbations du PDG', group: 'Pilotage' },
+      { id: 'myAdminRequests', label: 'Mes demandes', group: 'Pilotage' },
       { id: 'employeeRegistry', label: 'Registre Excel du personnel', group: 'Ressources' },
       { id: 'memberRecords', label: 'Dossiers du personnel', group: 'Ressources' },
       { id: 'siteSettings', label: 'Accueil & identité', group: 'Site officiel' },
@@ -138,7 +139,7 @@
     let currentTab = isOperationalChamber ? 'dashboard' : (isSecretary ? (legacyTabs[0] || 'events') : 'dashboard');
 
     const navBtns = tabs.map(t => {
-      const btn = el('button', { type: 'button', class: 'nav-btn', onclick: () => switchTab(t.id) }, el('i', { class: 'fa-solid ' + ({siteSettings:'fa-globe',live:'fa-tower-broadcast',videos:'fa-circle-play',expertises:'fa-layer-group',events:'fa-star',news:'fa-newspaper',projects:'fa-diagram-project',performance:'fa-chart-line',externalRelations:'fa-handshake',agenda:'fa-calendar-days',team:'fa-people-group',memberRecords:'fa-folder-open',employeeRegistry:'fa-file-excel',manual:'fa-book-open',links:'fa-link',dashboard:'fa-gauge-high'}[t.id] || 'fa-circle') }), el('span', { text: t.label }));
+      const btn = el('button', { type: 'button', class: 'nav-btn', onclick: () => switchTab(t.id) }, el('i', { class: 'fa-solid ' + ({myAdminRequests:'fa-inbox',adminApprovals:'fa-clipboard-check',siteSettings:'fa-globe',live:'fa-tower-broadcast',videos:'fa-circle-play',expertises:'fa-layer-group',events:'fa-star',news:'fa-newspaper',projects:'fa-diagram-project',performance:'fa-chart-line',externalRelations:'fa-handshake',agenda:'fa-calendar-days',team:'fa-people-group',memberRecords:'fa-folder-open',employeeRegistry:'fa-file-excel',manual:'fa-book-open',links:'fa-link',dashboard:'fa-gauge-high'}[t.id] || 'fa-circle') }), el('span', { text: t.label }));
       if (t.id === currentTab) btn.classList.add('active');
       btn.dataset.id = t.id;
       return btn;
@@ -205,7 +206,34 @@
       appData = getAppData();
 
       // TABLEAU DE BORD — synthèse des données déjà disponibles
-      if (id === 'adminApprovals') {
+      if (id === 'myAdminRequests') {
+        if (!isChamberOperator) { mainContent.replaceChildren(topbar, el('p', { class: 'msg err', text: 'Accès réservé aux membres autorisés de la chambre opérationnelle.' })); return; }
+        const toolbar = el('div', { class: 'toolbar' },
+          el('div', {}, el('h2', { text: 'Suivi de mes demandes' }),
+            el('p', { class: 'dim', text: 'Consultez les décisions du PDG concernant vos demandes de suppression.' })),
+          el('button', { type: 'button', class: 'btn primary sm', text: 'Actualiser', onclick: () => loadTabData('myAdminRequests') }));
+        const host = el('section', { class: 'overview-panel' }, el('p', { class: 'dim', text: 'Chargement de vos demandes…' }));
+        mainContent.replaceChildren(toolbar, host);
+        const auth = await TS1.sb.auth.getUser();
+        if (auth.error || !auth.data.user) { host.replaceChildren(el('p', { class: 'msg err', text: 'Session introuvable. Reconnectez-vous.' })); return; }
+        const result = await TS1.sb.from('admin_action_requests').select('*')
+          .eq('requested_by', auth.data.user.id).order('requested_at', { ascending: false }).limit(100);
+        if (result.error) { host.replaceChildren(el('p', { class: 'msg err', text: 'Chargement impossible : ' + result.error.message })); return; }
+        const cards = (result.data || []).map(req => {
+          const status = req.status === 'pending' ? 'En attente du PDG' : req.status === 'approved' ? 'Approuvée — suppression effectuée' : 'Refusée — élément conservé';
+          const card = el('article', { class: 'overview-project' },
+            el('div', { class: 'overview-project-top' },
+              el('strong', { text: req.item_label }),
+              el('span', { class: 'project-status', text: status })),
+            el('p', { class: 'dim', text: 'Rubrique : ' + req.section_key }),
+            el('p', { text: 'Votre motif : ' + req.reason }),
+            el('small', { class: 'dim', text: 'Envoyée le ' + new Date(req.requested_at).toLocaleString('fr-FR') }));
+          if (req.reviewed_at) card.append(el('small', { class: 'dim', text: 'Décision du ' + new Date(req.reviewed_at).toLocaleString('fr-FR') }));
+          if (req.review_note) card.append(el('p', { class: 'dim', text: 'Note du PDG : ' + req.review_note }));
+          return card;
+        });
+        host.replaceChildren(...(cards.length ? cards : [el('p', { class: 'empty-state', text: 'Vous n’avez encore envoyé aucune demande.' })]));
+      } else if (id === 'adminApprovals') {
         if (!isCEO) { mainContent.replaceChildren(topbar, el('p', { class: 'msg err', text: 'Accès réservé au PDG.' })); return; }
         const toolbar = el('div', { class: 'toolbar' },
           el('div', {}, el('h2', { text: 'Demandes à approuver' }),
