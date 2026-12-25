@@ -986,7 +986,52 @@
         };
         refreshAccessProfiles();
         if (isCEO) refreshRegistryAccessProfiles();
-        mainContent.replaceChildren(toolbar, accessPanel, ...(isCEO ? [registryAccessPanel] : []), table);
+        const chamberAccount = el('select', {}, el('option', { value: '', text: 'Choisir un compte membre' }));
+        const chamberRole = el('select', {},
+          el('option', { value: 'secretaire', text: 'Secrétaire' }),
+          el('option', { value: 'vice_president', text: 'Vice-président' }));
+        const chamberStatus = el('p', { class: 'dim', text: 'Le PDG peut ouvrir ou fermer la deuxième chambre administrative.' });
+        const grantChamber = el('button', { type: 'button', class: 'btn primary sm', text: 'Accorder l’accès à la deuxième chambre' });
+        const revokeChamber = el('button', { type: 'button', class: 'btn danger sm', text: 'Retirer l’accès à la deuxième chambre' });
+        const chamberPanel = el('section', { class: 'overview-panel event-access-panel' },
+          el('div', { class: 'overview-heading' }, el('div', {},
+            el('h3', { text: 'Deuxième chambre · Secrétaire et vice-président' }),
+            el('p', { text: 'Le compte autorisé retrouve les rubriques de gestion. Les suppressions sensibles sont envoyées au PDG pour décision.' }))),
+          TS1.field('Compte', chamberAccount), TS1.field('Fonction dans la chambre', chamberRole),
+          el('div', { class: 'event-access-actions' }, grantChamber, revokeChamber), chamberStatus);
+        const refreshChamberAccounts = async () => {
+          const result = await TS1.sb.from('profiles').select('id,email,full_name,role,admin_chamber_access,active').eq('active', true).order('full_name');
+          if (result.error) { chamberStatus.textContent = 'Chargement impossible : ' + result.error.message; return; }
+          chamberAccount.replaceChildren(el('option', { value: '', text: 'Choisir un compte membre' }),
+            ...(result.data || []).filter(p => p.role !== 'direction').map(p => el('option', {
+              value: p.id, text: (p.full_name || p.email || 'Membre') +
+                (p.admin_chamber_access ? ' · chambre active (' + (p.role === 'vice_president' ? 'vice-président' : 'secrétaire') + ')' : '')
+            })));
+        };
+        grantChamber.onclick = async () => {
+          if (!isCEO) return;
+          if (!chamberAccount.value) { toast('Choisissez un compte.', 'err'); return; }
+          grantChamber.disabled = true;
+          const result = await TS1.sb.from('profiles').update({
+            role: chamberRole.value, admin_chamber_access: true
+          }).eq('id', chamberAccount.value);
+          grantChamber.disabled = false;
+          if (result.error) { toast('Autorisation impossible : ' + result.error.message, 'err'); return; }
+          toast('Accès à la deuxième chambre accordé.', 'ok'); refreshChamberAccounts();
+        };
+        revokeChamber.onclick = async () => {
+          if (!isCEO) return;
+          if (!chamberAccount.value) { toast('Choisissez un compte.', 'err'); return; }
+          revokeChamber.disabled = true;
+          const result = await TS1.sb.from('profiles').update({
+            role: 'membre', admin_chamber_access: false
+          }).eq('id', chamberAccount.value);
+          revokeChamber.disabled = false;
+          if (result.error) { toast('Retrait impossible : ' + result.error.message, 'err'); return; }
+          toast('Accès à la deuxième chambre retiré.', 'ok'); refreshChamberAccounts();
+        };
+        if (isCEO) refreshChamberAccounts();
+        mainContent.replaceChildren(toolbar, accessPanel, ...(isCEO ? [registryAccessPanel, chamberPanel] : []), table);
       }
       // 9. MANUEL INTERNE & LEADERSHIP
       else if (id === 'manual') {
@@ -1634,7 +1679,7 @@
     TS1.authGate({
       root: app,
       title: 'Centre de contrôle Admin',
-      roles: ['direction', 'secretaire'],
+      roles: ['direction', 'secretaire', 'vice_president'],
       requireAdminAccess: false,
       subtitle: 'Pilotage complet, réel et synchronisé de Tech-Stone One.',
       onReady: adminView
