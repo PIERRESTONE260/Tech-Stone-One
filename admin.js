@@ -488,26 +488,41 @@
           if (!window.XLSX) { toast('Le lecteur Excel ne s’est pas chargé. Rechargez la page.', 'err'); return; }
           importBtn.disabled = true;
           try {
-            const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+            const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
             const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const excludedSheets = new Set(['LISEZ-MOI','FICHE_MODELE']);
+            const dataSheets = workbook.SheetNames.filter(name => !excludedSheets.has(name));
             const sheetRows = {};
-            workbook.SheetNames.forEach(name => { sheetRows[name] = XLSX.utils.sheet_to_json(workbook.Sheets[name], { defval: '', raw: false }); });
-            const identitySheet = workbook.SheetNames.find(name => normalize(name).includes('identificationgenerale')) || workbook.SheetNames[0];
-            const identityRows = sheetRows[identitySheet] || [];
+            dataSheets.forEach(name => {
+              // Dans le classeur officiel, la ligne 3 contient les en-têtes.
+              sheetRows[name] = XLSX.utils.sheet_to_json(workbook.Sheets[name], { range: 2, defval: '', raw: false });
+            });
+            const identitySheet = workbook.SheetNames.find(name => normalize(name) === 'identification');
+            const generalSheet = workbook.SheetNames.find(name => normalize(name) === 'registregeneral');
             const valueFor = (row, names) => {
               const key = Object.keys(row).find(k => names.includes(normalize(k)));
               return key ? String(row[key] || '').trim() : '';
             };
-            const employees = identityRows.map((row, index) => ({
+            const toEmployees = (rows, source) => (rows || []).map((row, index) => ({
               matricule: valueFor(row, ['matricule','matriculeemploye','matriculepersonnel']),
-              full_name: valueFor(row, ['nomcomplet','fullname','nometprenom']) || [valueFor(row, ['nom']), valueFor(row, ['prenom'])].filter(Boolean).join(' '),
-              index, sections: {}
+              full_name: valueFor(row, ['nomcomplet','fullname','nometprenom']) ||
+                [valueFor(row, ['nom']), valueFor(row, ['postnom']), valueFor(row, ['prenom'])].filter(Boolean).join(' '),
+              index, source, sections: {}
             })).filter(item => item.matricule && item.full_name);
-            if (!employees.length) throw new Error('La feuille Identification générale doit contenir les colonnes Matricule et Nom complet (ou Nom + Prénom).');
-            workbook.SheetNames.forEach(name => (sheetRows[name] || []).forEach((row, index) => {
+            let employees = toEmployees(identitySheet ? sheetRows[identitySheet] : [], identitySheet);
+            if (!employees.length && generalSheet) employees = toEmployees(sheetRows[generalSheet], generalSheet);
+            if (!employees.length) {
+              throw new Error('Aucun employé renseigné. Ajoutez au minimum le matricule, le nom et le prénom dans IDENTIFICATION (ou REGISTRE_GENERAL), à partir de la ligne 4, puis réessayez.');
+            }
+            dataSheets.forEach(name => (sheetRows[name] || []).forEach((row, index) => {
               const code = valueFor(row, ['matricule','matriculeemploye','matriculepersonnel']);
-              const target = code ? employees.find(item => item.matricule === code) : ((sheetRows[name].length === employees.length) ? employees[index] : null);
-              if (target) { if (!target.sections[name]) target.sections[name] = []; target.sections[name].push(row); }
+              const target = code
+                ? employees.find(item => item.matricule === code)
+                : ((sheetRows[name].length === employees.length) ? employees[index] : null);
+              if (target) {
+                if (!target.sections[name]) target.sections[name] = [];
+                target.sections[name].push(row);
+              }
             }));
             const auth = await sb.auth.getUser();
             for (const item of employees) {
