@@ -832,6 +832,43 @@
           el('div', { class: 'event-access-actions' }, grantAccess, revokeAccess),
           accessStatus
         );
+        const registryAccessSelect = el('select', {}, el('option', { value: '', text: 'Choisir un compte membre' }));
+        const registryAccessStatus = el('p', { class: 'dim', text: 'Chargement des comptes…' });
+        const grantRegistryAccess = el('button', { type: 'button', class: 'btn primary sm', text: 'Autoriser le registre du personnel' });
+        const revokeRegistryAccess = el('button', { type: 'button', class: 'btn danger sm', text: 'Retirer l’accès au registre' });
+        const registryAccessPanel = el('section', { class: 'overview-panel event-access-panel' },
+          el('div', { class: 'overview-heading' }, el('div', {},
+            el('h3', { text: 'Autorisation du registre Excel du personnel' }),
+            el('p', { text: 'Le PDG peut accorder au secrétaire un accès limité au registre du personnel, indépendamment des événements.' }))),
+          TS1.field('Compte du secrétaire', registryAccessSelect),
+          el('div', { class: 'event-access-actions' }, grantRegistryAccess, revokeRegistryAccess),
+          registryAccessStatus
+        );
+        const refreshRegistryAccessProfiles = async () => {
+          const result = await TS1.sb.from('profiles').select('id,email,full_name,role,employee_registry_access,active').eq('active', true).order('full_name');
+          if (result.error) { registryAccessStatus.textContent = 'Chargement impossible : ' + result.error.message; return; }
+          registryAccessSelect.replaceChildren(el('option', { value: '', text: 'Choisir un compte membre' }),
+            ...(result.data || []).filter(p => p.role !== 'direction').map(p => el('option', {
+              value: p.id, text: (p.full_name || p.email || 'Membre') + (p.employee_registry_access ? ' · accès registre actif' : '')
+            })));
+          registryAccessStatus.textContent = 'Les droits sont vérifiés par Supabase. Seul le PDG peut les modifier.';
+        };
+        grantRegistryAccess.onclick = async () => {
+          if (!registryAccessSelect.value) { toast('Choisissez un compte membre.', 'err'); return; }
+          grantRegistryAccess.disabled = true;
+          const result = await TS1.sb.from('profiles').update({ role: 'secretaire', employee_registry_access: true }).eq('id', registryAccessSelect.value);
+          grantRegistryAccess.disabled = false;
+          if (result.error) { toast('Autorisation refusée : ' + result.error.message, 'err'); return; }
+          toast('Accès limité au registre du personnel accordé.', 'ok'); refreshRegistryAccessProfiles();
+        };
+        revokeRegistryAccess.onclick = async () => {
+          if (!registryAccessSelect.value) { toast('Choisissez un compte membre.', 'err'); return; }
+          revokeRegistryAccess.disabled = true;
+          const result = await TS1.sb.from('profiles').update({ employee_registry_access: false }).eq('id', registryAccessSelect.value);
+          revokeRegistryAccess.disabled = false;
+          if (result.error) { toast('Retrait impossible : ' + result.error.message, 'err'); return; }
+          toast('Accès au registre retiré.', 'ok'); refreshRegistryAccessProfiles();
+        };
         const refreshAccessProfiles = async () => {
           const result = await TS1.sb.from('profiles').select('id,email,full_name,role,admin_access,active').eq('active', true).order('full_name');
           if (result.error) {
@@ -865,7 +902,8 @@
           refreshAccessProfiles();
         };
         refreshAccessProfiles();
-        mainContent.replaceChildren(toolbar, accessPanel, table);
+        refreshRegistryAccessProfiles();
+        mainContent.replaceChildren(toolbar, accessPanel, registryAccessPanel, table);
       }
       // 9. MANUEL INTERNE & LEADERSHIP
       else if (id === 'manual') {
