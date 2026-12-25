@@ -90,6 +90,10 @@
 
   async function adminView({ profile, user }) {
     TS1.idleLogout(30);
+    const ceoCheck = await TS1.sb.rpc('is_ceo');
+    const isCEO = !ceoCheck.error && ceoCheck.data === true;
+    const isChamberOperator = !!(profile && profile.active && profile.admin_chamber_access &&
+      ['secretaire','vice_president'].includes(profile.role));
     let appData = getAppData();
     const { data: remote, error: remoteError } = await TS1.sb
       .from('site_content').select('content').eq('id', 'main').maybeSingle();
@@ -108,6 +112,7 @@
       { id: 'externalRelations', label: 'Relations externes', group: 'Pilotage' },
       { id: 'agenda', label: 'Agenda & réunions', group: 'Pilotage' },
       { id: 'team', label: 'Équipe & rôles', group: 'Pilotage' },
+      { id: 'adminApprovals', label: 'Approbations du PDG', group: 'Pilotage' },
       { id: 'employeeRegistry', label: 'Registre Excel du personnel', group: 'Ressources' },
       { id: 'memberRecords', label: 'Dossiers du personnel', group: 'Ressources' },
       { id: 'siteSettings', label: 'Accueil & identité', group: 'Site officiel' },
@@ -121,11 +126,16 @@
     ];
 
     const isSecretary = profile && profile.role === 'secretaire';
-    const secretaryTabs = [];
-    if (isSecretary && profile.admin_access === true) secretaryTabs.push('events');
-    if (isSecretary && profile.employee_registry_access === true) secretaryTabs.push('employeeRegistry');
-    const tabs = isSecretary ? allTabs.filter(t => secretaryTabs.includes(t.id)) : allTabs;
-    let currentTab = isSecretary ? (secretaryTabs[0] || 'events') : 'dashboard';
+    const isVicePresident = profile && profile.role === 'vice_president';
+    const isOperationalChamber = (isSecretary || isVicePresident) && isChamberOperator;
+    const legacyTabs = [];
+    if (isSecretary && profile.admin_access === true) legacyTabs.push('events');
+    if (isSecretary && profile.employee_registry_access === true) legacyTabs.push('employeeRegistry');
+    const tabs = isOperationalChamber
+      ? allTabs.filter(t => t.id !== 'adminApprovals')
+      : (isSecretary ? allTabs.filter(t => legacyTabs.includes(t.id)) : allTabs.filter(t => t.id !== 'adminApprovals' || isCEO));
+    if (isCEO && !tabs.some(t => t.id === 'adminApprovals')) tabs.push(allTabs.find(t => t.id === 'adminApprovals'));
+    let currentTab = isOperationalChamber ? 'dashboard' : (isSecretary ? (legacyTabs[0] || 'events') : 'dashboard');
 
     const navBtns = tabs.map(t => {
       const btn = el('button', { type: 'button', class: 'nav-btn', onclick: () => switchTab(t.id) }, el('i', { class: 'fa-solid ' + ({siteSettings:'fa-globe',live:'fa-tower-broadcast',videos:'fa-circle-play',expertises:'fa-layer-group',events:'fa-star',news:'fa-newspaper',projects:'fa-diagram-project',performance:'fa-chart-line',externalRelations:'fa-handshake',agenda:'fa-calendar-days',team:'fa-people-group',memberRecords:'fa-folder-open',employeeRegistry:'fa-file-excel',manual:'fa-book-open',links:'fa-link',dashboard:'fa-gauge-high'}[t.id] || 'fa-circle') }), el('span', { text: t.label }));
@@ -195,7 +205,49 @@
       appData = getAppData();
 
       // TABLEAU DE BORD — synthèse des données déjà disponibles
-      if (id === 'dashboard') {
+      if (id === 'adminApprovals') {
+        if (!isCEO) { mainContent.replaceChildren(topbar, el('p', { class: 'msg err', text: 'Accès réservé au PDG.' })); return; }
+        const toolbar = el('div', { class: 'toolbar' },
+          el('div', {}, el('h2', { text: 'Demandes à approuver' }),
+            el('p', { class: 'dim', text: 'Les demandes de suppression envoyées depuis la chambre opérationnelle sont examinées ici.' })),
+          el('button', { type: 'button', class: 'btn primary sm', text: 'Actualiser', onclick: () => loadTabData('adminApprovals') }));
+        const host = el('section', { class: 'overview-panel' }, el('p', { class: 'dim', text: 'Chargement des demandes…' }));
+        mainContent.replaceChildren(toolbar, host);
+        const result = await TS1.sb.from('admin_action_requests').select('*').order('requested_at', { ascending: false }).limit(100);
+        if (result.error) { host.replaceChildren(el('p', { class: 'msg err', text: 'Chargement impossible : ' + result.error.message })); return; }
+        const profiles = await TS1.sb.from('profiles').select('id,full_name,email');
+        const names = new Map((profiles.data || []).map(p => [p.id, p.full_name || p.email || p.id]));
+        const cards = (result.data || []).map(req => {
+          const card = el('article', { class: 'overview-project' },
+            el('div', { class: 'overview-project-top' },
+              el('strong', { text: req.item_label }),
+              el('span', { class: 'project-status', text: req.status === 'pending' ? 'En attente' : req.status === 'approved' ? 'Approuvée' : 'Refusée' })),
+            el('p', { class: 'dim', text: 'Rubrique : ' + req.section_key + ' · Demandée par : ' + (names.get(req.requested_by) || 'Compte inconnu') }),
+            el('p', { text: 'Motif : ' + req.reason }),
+            el('small', { class: 'dim', text: new Date(req.requested_at).toLocaleString('fr-FR') }));
+          if (req.status === 'pending') {
+            const actions = el('div', { class: 'actions' });
+            actions.append(
+              el('button', { type: 'button', class: 'btn primary sm', text: 'Approuver et supprimer', onclick: async () => {
+                if (!window.confirm('Confirmer la suppression définitive de « ' + req.item_label + ' » ?')) return;
+                const done = await TS1.sb.rpc('review_admin_action_request', { p_request_id: req.id, p_approve: true, p_note: null });
+                if (done.error) { toast('Validation impossible : ' + done.error.message, 'err'); return; }
+                toast('Demande approuvée : suppression exécutée.', 'ok'); loadTabData('adminApprovals');
+              }}),
+              el('button', { type: 'button', class: 'btn danger sm', text: 'Refuser', onclick: async () => {
+                const note = window.prompt('Motif du refus (obligatoire)');
+                if (!String(note || '').trim()) return;
+                const done = await TS1.sb.rpc('review_admin_action_request', { p_request_id: req.id, p_approve: false, p_note: note.trim() });
+                if (done.error) { toast('Refus impossible : ' + done.error.message, 'err'); return; }
+                toast('Demande refusée.', 'ok'); loadTabData('adminApprovals');
+              }})
+            );
+            card.append(actions);
+          } else if (req.review_note) card.append(el('p', { class: 'dim', text: 'Note du PDG : ' + req.review_note }));
+          return card;
+        });
+        host.replaceChildren(...(cards.length ? cards : [el('p', { class: 'empty-state', text: 'Aucune demande enregistrée.' })]));
+      } else if (id === 'dashboard') {
         const projects = Array.isArray(appData.projects) ? appData.projects : [];
         const members = (appData.team || []).filter(m => m.active !== false);
         const agenda = appData.agenda || [];
@@ -977,12 +1029,28 @@
       }
     }
 
-    function deleteItem(category, id, onSuccess) {
-      if (!confirm('Voulez-vous vraiment supprimer cet élément ? Cette action est immédiate.')) return;
+    async function deleteItem(category, id, onSuccess) {
       appData = getAppData();
-      appData[category] = appData[category].filter(x => x.id !== id);
-      saveAppData(appData);
-      toast('Supprimé avec succès', 'ok');
+      const item = (appData[category] || []).find(x => String(x.id) === String(id));
+      if (!item) { toast('Élément introuvable.', 'err'); return; }
+      if (!isCEO) {
+        if (!isChamberOperator) { toast('Vous ne disposez pas du droit de suppression.', 'err'); return; }
+        const reason = window.prompt('Motif obligatoire de la demande de suppression :');
+        if (!String(reason || '').trim() || reason.trim().length < 8) {
+          toast('La demande doit contenir un motif d’au moins 8 caractères.', 'err'); return;
+        }
+        const label = item.title || item.full_name || item.name || item.label || 'Élément sans titre';
+        const sent = await TS1.sb.rpc('submit_admin_action_request', {
+          p_section_key: category, p_item_id: String(id), p_item_label: String(label), p_reason: reason.trim()
+        });
+        if (sent.error) { toast('Demande non transmise : ' + sent.error.message, 'err'); return; }
+        toast('Demande transmise au PDG. Aucun élément n’a été supprimé.', 'ok');
+        return;
+      }
+      if (!confirm('Voulez-vous supprimer définitivement cet élément ? Cette action est immédiate et réservée au PDG.')) return;
+      appData[category] = appData[category].filter(x => String(x.id) !== String(id));
+      await saveAppData(appData);
+      toast('Suppression effectuée par le PDG.', 'ok');
       onSuccess();
     }
 
