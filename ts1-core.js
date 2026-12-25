@@ -222,17 +222,17 @@
 
             const { data, error } = await TS1.sb
                 .from('profiles')
-                .select('id,email,full_name,title,role,pole,active,admin_access')
+                .select('id,email,full_name,title,role,pole,active,admin_access,employee_registry_access')
                 .eq('id', session.user.id)
                 .maybeSingle();
 
             const allowedRoles = opts.roles || ['direction'];
-            if (error || !data || !data.active || !allowedRoles.includes(data.role) || (opts.requireAdminAccess && !data.admin_access)) {
+            if (error || !data || !data.active || !allowedRoles.includes(data.role) || (data.role === 'secretaire' && !data.admin_access && !data.employee_registry_access) || (opts.requireAdminAccess && !data.admin_access)) {
                 await TS1.sb.auth.signOut();
                 showLogin();
                 const reason = error
                     ? 'Impossible de vérifier votre profil. Réessayez ou contactez la direction.'
-                    : (opts.requireAdminAccess && data && !data.admin_access ? 'L’accès administrateur ne vous a pas été accordé par le CEO.' : 'Votre compte est inactif ou ne possède pas les droits nécessaires.');
+                    : (data && data.role === 'secretaire' && !data.admin_access && !data.employee_registry_access ? 'Aucun accès secrétaire ne vous a été accordé.' : (opts.requireAdminAccess && data && !data.admin_access ? 'L’accès administrateur ne vous a pas été accordé par le CEO.' : 'Votre compte est inactif ou ne possède pas les droits nécessaires.'));
                 showMessage(reason, 'err');
                 return;
             }
