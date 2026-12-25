@@ -108,6 +108,7 @@
       { id: 'externalRelations', label: 'Relations externes', group: 'Pilotage' },
       { id: 'agenda', label: 'Agenda & réunions', group: 'Pilotage' },
       { id: 'team', label: 'Équipe & rôles', group: 'Pilotage' },
+      { id: 'employeeRegistry', label: 'Registre Excel du personnel', group: 'Ressources' },
       { id: 'memberRecords', label: 'Dossiers du personnel', group: 'Ressources' },
       { id: 'siteSettings', label: 'Accueil & identité', group: 'Site officiel' },
       { id: 'expertises', label: 'Domaines d’expertise', group: 'Site officiel' },
@@ -119,12 +120,15 @@
       { id: 'links', label: 'Liens internes', group: 'Ressources' }
     ];
 
-    const isEventsSecretary = profile && profile.role === 'secretaire' && profile.admin_access === true;
-    const tabs = isEventsSecretary ? allTabs.filter(t => t.id === 'events') : allTabs;
-    let currentTab = isEventsSecretary ? 'events' : 'dashboard';
+    const isSecretary = profile && profile.role === 'secretaire';
+    const secretaryTabs = [];
+    if (isSecretary && profile.admin_access === true) secretaryTabs.push('events');
+    if (isSecretary && profile.employee_registry_access === true) secretaryTabs.push('employeeRegistry');
+    const tabs = isSecretary ? allTabs.filter(t => secretaryTabs.includes(t.id)) : allTabs;
+    let currentTab = isSecretary ? (secretaryTabs[0] || 'events') : 'dashboard';
 
     const navBtns = tabs.map(t => {
-      const btn = el('button', { type: 'button', class: 'nav-btn', onclick: () => switchTab(t.id) }, el('i', { class: 'fa-solid ' + ({siteSettings:'fa-globe',live:'fa-tower-broadcast',videos:'fa-circle-play',expertises:'fa-layer-group',events:'fa-star',news:'fa-newspaper',projects:'fa-diagram-project',performance:'fa-chart-line',externalRelations:'fa-handshake',agenda:'fa-calendar-days',team:'fa-people-group',memberRecords:'fa-folder-open',manual:'fa-book-open',links:'fa-link',dashboard:'fa-gauge-high'}[t.id] || 'fa-circle') }), el('span', { text: t.label }));
+      const btn = el('button', { type: 'button', class: 'nav-btn', onclick: () => switchTab(t.id) }, el('i', { class: 'fa-solid ' + ({siteSettings:'fa-globe',live:'fa-tower-broadcast',videos:'fa-circle-play',expertises:'fa-layer-group',events:'fa-star',news:'fa-newspaper',projects:'fa-diagram-project',performance:'fa-chart-line',externalRelations:'fa-handshake',agenda:'fa-calendar-days',team:'fa-people-group',memberRecords:'fa-folder-open',employeeRegistry:'fa-file-excel',manual:'fa-book-open',links:'fa-link',dashboard:'fa-gauge-high'}[t.id] || 'fa-circle') }), el('span', { text: t.label }));
       if (t.id === currentTab) btn.classList.add('active');
       btn.dataset.id = t.id;
       return btn;
@@ -1342,7 +1346,7 @@
       root: app,
       title: 'Centre de contrôle Admin',
       roles: ['direction', 'secretaire'],
-      requireAdminAccess: true,
+      requireAdminAccess: false,
       subtitle: 'Pilotage complet, réel et synchronisé de Tech-Stone One.',
       onReady: adminView
     });
