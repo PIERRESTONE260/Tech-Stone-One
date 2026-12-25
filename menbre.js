@@ -201,21 +201,36 @@
     }
 
     async function start({ profile, user }) {
-        if (profile.admin_access) {
-            const choice = el('main', { class: 'wrap role-choice' },
-                el('section', { class: 'panel stack' },
-                    el('div', { class: 'brand' },
-                        el('img', { src: 'logo-officiel.jpg', alt: 'Tech-Stone One', width: '42', height: '42' }),
-                        el('strong', { text: 'TECH-STONE ONE · Accès direction' })),
-                    el('h1', { text: 'Bienvenue ' + (profile.full_name || user.email) }),
-                    el('p', { class: 'dim', text: 'Choisissez votre espace de travail.' }),
-                    el('button', { type: 'button', class: 'btn primary', text: 'Entrer dans l’espace membre', onclick: () => renderWorkspace({ profile, user }) }),
-                    el('a', { class: 'btn', href: 'Admin.html', text: 'Ouvrir la page Administrateur' })
-                ));
-            app.replaceChildren(choice);
-            return;
+        const roleLabels = { direction: 'Président / Direction', vice_president: 'Vice-président', secretaire: 'Secrétaire', membre: 'Membre' };
+        const isCEOResult = await TS1.sb.rpc('is_ceo');
+        const isCEO = !isCEOResult.error && isCEOResult.data === true;
+        const isOperationalChamber = !!(profile.active && profile.admin_chamber_access &&
+            ['secretaire', 'vice_president'].includes(profile.role));
+        const canOpenAdmin = isCEO || isOperationalChamber;
+        const displayName = String(profile.full_name || user.email || 'Membre TS1').trim();
+        const emailPrefix = String(user.email || '').split('@')[0].toLowerCase();
+        const emailRoleHint = emailPrefix.startsWith('ceo') ? 'direction' :
+            (emailPrefix.startsWith('vice-president') || emailPrefix.startsWith('vice_president') ? 'vice_president' :
+            (emailPrefix.startsWith('secretaire') || emailPrefix.startsWith('secrétaire') ? 'secretaire' : 'membre'));
+        if (emailRoleHint !== profile.role && !(emailRoleHint === 'direction' && isCEO)) {
+            toast('Le rôle du compte est vérifié à partir du profil autorisé par la direction. Contactez le PDG si votre adresse ou votre rôle semble incorrect.', 'err');
         }
-        renderWorkspace({ profile, user });
+        const choice = el('main', { class: 'wrap role-choice member-entry-choice' },
+            el('section', { class: 'panel stack' },
+                el('div', { class: 'brand' },
+                    el('img', { src: 'logo-officiel.jpg', alt: 'Tech-Stone One', width: '42', height: '42' }),
+                    el('strong', { text: 'TECH-STONE ONE · Espace de travail' })),
+                el('span', { class: 'eyebrow', text: 'IDENTITÉ DU COMPTE CONFIRMÉE' }),
+                el('h1', { text: 'Bienvenue ' + displayName }),
+                el('p', { class: 'dim', text: roleLabels[profile.role] || 'Membre' }),
+                el('p', { class: 'dim', text: 'Choisissez l’espace dans lequel vous souhaitez continuer.' }),
+                el('button', { type: 'button', class: 'btn primary', text: 'Ouvrir mon espace membre', onclick: () => renderWorkspace({ profile, user }) }),
+                canOpenAdmin ? el('a', { class: 'btn', href: 'Admin.html', text: isCEO ? 'Ouvrir la première chambre · Direction' : 'Ouvrir la deuxième chambre · Administration' }) : null,
+                !canOpenAdmin ? el('p', { class: 'dim', text: 'L’accès administratif n’a pas été accordé à ce compte. Seul l’espace membre est disponible.' }) : null,
+                isCEO ? el('p', { class: 'dim', text: 'Vous disposez des droits de la première chambre et pouvez gérer les autorisations administratives.' }) :
+                    isOperationalChamber ? el('p', { class: 'dim', text: 'Votre accès est limité à la deuxième chambre. Les approbations réservées au PDG restent inaccessibles.' }) : null
+            ));
+        app.replaceChildren(choice);
     }
 
 
@@ -323,7 +338,7 @@
         root: app,
         title: 'Espace membre',
         subtitle: 'Connectez-vous avec votre compte Tech-Stone One.',
-        roles: ['membre', 'direction'],
+        roles: ['membre', 'direction', 'secretaire', 'vice_president'],
         denyMessage: 'Votre compte n\'a pas accès à cet espace.',
         onReady: start
     });
