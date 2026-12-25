@@ -134,7 +134,7 @@
     if (isSecretary && profile.employee_registry_access === true) legacyTabs.push('employeeRegistry');
     const tabs = isOperationalChamber
       ? allTabs.filter(t => t.id !== 'adminApprovals')
-      : (isSecretary ? allTabs.filter(t => legacyTabs.includes(t.id)) : allTabs.filter(t => t.id !== 'adminApprovals' || isCEO));
+      : (isSecretary ? allTabs.filter(t => legacyTabs.includes(t.id)) : allTabs.filter(t => (t.id !== 'adminApprovals' || isCEO) && t.id !== 'myAdminRequests'));
     if (isCEO && !tabs.some(t => t.id === 'adminApprovals')) tabs.push(allTabs.find(t => t.id === 'adminApprovals'));
     let currentTab = isOperationalChamber ? 'dashboard' : (isSecretary ? (legacyTabs[0] || 'events') : 'dashboard');
 
