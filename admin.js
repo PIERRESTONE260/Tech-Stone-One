@@ -495,7 +495,7 @@
             const sheetRows = {};
             dataSheets.forEach(name => {
               // Dans le classeur officiel, la ligne 3 contient les en-têtes.
-              sheetRows[name] = XLSX.utils.sheet_to_json(workbook.Sheets[name], { range: 2, defval: '', raw: false });
+              sheetRows[name] = XLSX.utils.sheet_to_json(workbook.Sheets[name], { range: 3, defval: '', raw: false });
             });
             const identitySheet = workbook.SheetNames.find(name => normalize(name) === 'identification');
             const generalSheet = workbook.SheetNames.find(name => normalize(name) === 'registregeneral');
@@ -512,7 +512,7 @@
             let employees = toEmployees(identitySheet ? sheetRows[identitySheet] : [], identitySheet);
             if (!employees.length && generalSheet) employees = toEmployees(sheetRows[generalSheet], generalSheet);
             if (!employees.length) {
-              throw new Error('Aucun employé renseigné. Ajoutez au minimum le matricule, le nom et le prénom dans IDENTIFICATION (ou REGISTRE_GENERAL), à partir de la ligne 4, puis réessayez.');
+              throw new Error('Aucun employé renseigné. Ajoutez au minimum le matricule, le nom et le prénom dans IDENTIFICATION (ou REGISTRE_GENERAL), à partir de la ligne 5, puis réessayez.');
             }
             dataSheets.forEach(name => (sheetRows[name] || []).forEach((row, index) => {
               const code = valueFor(row, ['matricule','matriculeemploye','matriculepersonnel']);
