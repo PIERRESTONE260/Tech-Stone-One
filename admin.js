@@ -387,7 +387,7 @@
         const isCEO = !ceoPermission.error && ceoPermission.data === true;
         const title = el('div', { class: 'toolbar' },
           el('div', {}, el('h2', { text: 'Registre général du personnel · Excel' }),
-            el('p', { class: 'dim', text: 'Import manuel du classeur hors ligne. Les 15 feuilles sont conservées dans chaque dossier.' })),
+            el('p', { class: 'dim', text: isCEO ? 'Espace de direction : gestion complète et suppression directe par le PDG. Les demandes des collaborateurs autorisés sont examinées ci-dessous.' : 'Espace opérationnel : les dossiers peuvent être ajoutés ou modifiés. Toute suppression définitive doit être autorisée par le PDG.' })),
           el('button', { type: 'button', class: 'btn primary sm', text: '+ Ajouter un dossier', onclick: () => editRecord() }));
         const fileInput = el('input', { type: 'file', accept: '.xlsx,.xls' });
         const importBtn = el('button', { type: 'button', class: 'btn primary', text: 'Importer le classeur Excel' });
@@ -419,7 +419,7 @@
             el('td', { text: r.source_filename || 'Saisie manuelle' }),
             el('td', { class: 'actions' },
               el('button', { type: 'button', class: 'btn ghost sm', text: 'Modifier', onclick: () => editRecord(r) }),
-              el('button', { type: 'button', class: 'btn danger sm', text: 'Demander suppression', onclick: () => askDeletion(r) })
+              el('button', { type: 'button', class: 'btn danger sm', text: isCEO ? 'Supprimer définitivement' : 'Demander suppression', onclick: () => isCEO ? deleteRecordDirectly(r) : askDeletion(r) })
             )
           )) : [el('tr', {}, el('td', { colspan: '5', class: 'empty', text: 'Aucun dossier trouvé.' }))]));
         };
@@ -444,6 +444,15 @@
             if (saved.error) { toast('Enregistrement impossible : ' + saved.error.message, 'err'); return; }
             toast('Dossier enregistré.', 'ok'); dlg.close(); refresh();
           };
+        };
+        const deleteRecordDirectly = async record => {
+          if (!isCEO) { toast('Cette suppression directe est réservée au PDG.', 'err'); return; }
+          const confirmed = window.confirm('Confirmer la suppression définitive du dossier ' + record.matricule + ' · ' + record.full_name + ' ? Cette action ne nécessite pas de demande d’approbation.');
+          if (!confirmed) return;
+          const removed = await sb.from('employee_registry').delete().eq('id', record.id);
+          if (removed.error) { toast('Suppression impossible : ' + removed.error.message, 'err'); return; }
+          toast('Dossier supprimé définitivement par le PDG.', 'ok');
+          await refresh();
         };
         const askDeletion = record => {
           const reason = el('textarea', { required: true, minlength: 8, rows: 3, placeholder: 'Motif détaillé de la demande' });
