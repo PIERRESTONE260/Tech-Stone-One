@@ -381,7 +381,159 @@
           el('div',{},el('h2',{text:'Relations & collaborations externes'}),el('p',{class:'dim',text:'La direction désigne un seul interlocuteur, fixe les limites et contrôle la mission.'})),
           el('span',{class:'project-status',text:missions.length+' mission(s)'})),form,table,
           el('p',{class:'overview-note',text:'Aucun chat privé entre membres n’est créé. Le canal de conversation externe sera raccordé après validation du mode d’accès du collaborateur.'}));
-      } else if (id === 'memberRecords') {
+      } else if (id === 'employeeRegistry') {
+        const sb = TS1.sb;
+        const isCEO = profile && profile.role === 'direction';
+        const title = el('div', { class: 'toolbar' },
+          el('div', {}, el('h2', { text: 'Registre général du personnel · Excel' }),
+            el('p', { class: 'dim', text: 'Import manuel du classeur hors ligne. Les 15 feuilles sont conservées dans chaque dossier.' })),
+          el('button', { type: 'button', class: 'btn primary sm', text: '+ Ajouter un dossier', onclick: () => editRecord() }));
+        const fileInput = el('input', { type: 'file', accept: '.xlsx,.xls' });
+        const importBtn = el('button', { type: 'button', class: 'btn primary', text: 'Importer le classeur Excel' });
+        const search = el('input', { type: 'search', placeholder: 'Rechercher par matricule ou nom…' });
+        const status = el('p', { class: 'dim', text: 'Chargement du registre…' });
+        const tbody = el('tbody');
+        const requestPanel = el('section', { class: 'overview-panel' });
+        let records = [];
+        let requests = [];
+        const refresh = async () => {
+          const result = await sb.from('employee_registry').select('*').order('full_name');
+          if (result.error) { status.className = 'msg err'; status.textContent = result.error.message; return; }
+          records = result.data || [];
+          if (isCEO) {
+            const pending = await sb.from('employee_registry_deletion_requests').select('*').order('requested_at', { ascending: false });
+            if (pending.error) { status.className = 'msg err'; status.textContent = pending.error.message; return; }
+            requests = pending.data || [];
+          }
+          status.className = 'dim';
+          status.textContent = records.length + ' dossier(s) · Importation manuelle uniquement';
+          renderRows(); renderRequests();
+        };
+        const renderRows = () => {
+          const term = search.value.trim().toLocaleLowerCase('fr');
+          const found = records.filter(r => (r.matricule + ' ' + r.full_name).toLocaleLowerCase('fr').includes(term));
+          tbody.replaceChildren(...(found.length ? found.map(r => el('tr', {},
+            el('td', { text: r.matricule }), el('td', { text: r.full_name }),
+            el('td', { text: new Date(r.updated_at).toLocaleDateString('fr-FR') }),
+            el('td', { text: r.source_filename || 'Saisie manuelle' }),
+            el('td', { class: 'actions' },
+              el('button', { type: 'button', class: 'btn ghost sm', text: 'Modifier', onclick: () => editRecord(r) }),
+              el('button', { type: 'button', class: 'btn danger sm', text: 'Demander suppression', onclick: () => askDeletion(r) })
+            )
+          )) : [el('tr', {}, el('td', { colspan: '5', class: 'empty', text: 'Aucun dossier trouvé.' }))]));
+        };
+        const editRecord = (record) => {
+          const matricule = el('input', { type: 'text', required: true, maxlength: 40, value: record ? record.matricule : '', disabled: !!record });
+          const fullName = el('input', { type: 'text', required: true, maxlength: 180, value: record ? record.full_name : '' });
+          const sections = el('textarea', { rows: 12, spellcheck: false }, JSON.stringify(record ? record.sections : {}, null, 2));
+          const form = el('form', { class: 'stack' },
+            TS1.field('Matricule unique', matricule), TS1.field('Nom complet', fullName),
+            TS1.field('Contenu des 15 rubriques (JSON)', sections),
+            el('p', { class: 'dim', text: 'Les modifications sont enregistrées dans le registre central. Ne saisissez aucun mot de passe ni renseignement bancaire.' }),
+            el('button', { type: 'submit', class: 'btn primary', text: record ? 'Enregistrer les modifications' : 'Créer le dossier' }));
+          const dlg = TS1.dialog(record ? 'Modifier le dossier' : 'Ajouter un dossier', form);
+          form.onsubmit = async event => {
+            event.preventDefault();
+            let data;
+            try { data = JSON.parse(sections.value || '{}'); if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error(); }
+            catch (_) { toast('Le contenu JSON est invalide.', 'err'); return; }
+            const auth = await sb.auth.getUser();
+            const payload = { matricule: matricule.value.trim(), full_name: fullName.value.trim(), sections: data, source_filename: record ? record.source_filename : 'Saisie manuelle', imported_by: auth.data.user.id, updated_at: new Date().toISOString() };
+            const saved = record ? await sb.from('employee_registry').update(payload).eq('id', record.id) : await sb.from('employee_registry').insert(payload);
+            if (saved.error) { toast('Enregistrement impossible : ' + saved.error.message, 'err'); return; }
+            toast('Dossier enregistré.', 'ok'); dlg.close(); refresh();
+          };
+        };
+        const askDeletion = record => {
+          const reason = el('textarea', { required: true, minlength: 8, rows: 3, placeholder: 'Motif détaillé de la demande' });
+          const form = el('form', { class: 'stack' }, el('p', { text: 'Le dossier ne sera pas supprimé maintenant. Le PDG doit examiner et valider la demande.' }),
+            TS1.field('Motif obligatoire', reason), el('button', { type: 'submit', class: 'btn danger', text: 'Envoyer au PDG' }));
+          const dlg = TS1.dialog('Demande de suppression · ' + record.matricule, form);
+          form.onsubmit = async event => {
+            event.preventDefault();
+            const auth = await sb.auth.getUser();
+            const sent = await sb.from('employee_registry_deletion_requests').insert({
+              employee_id: record.id, matricule: record.matricule, employee_name: record.full_name,
+              reason: reason.value.trim(), requested_by: auth.data.user.id
+            });
+            if (sent.error) { toast('Demande impossible : ' + sent.error.message, 'err'); return; }
+            toast('Demande transmise. Le dossier reste intact.', 'ok'); dlg.close(); refresh();
+          };
+        };
+        const renderRequests = () => {
+          if (!isCEO) { requestPanel.replaceChildren(); return; }
+          const cards = requests.map(req => el('article', { class: 'overview-project' },
+            el('div', { class: 'overview-project-top' }, el('strong', { text: req.matricule + ' · ' + req.employee_name }),
+              el('span', { class: 'project-status', text: req.status === 'pending' ? 'En attente' : req.status === 'approved' ? 'Approuvée' : 'Refusée' })),
+            el('p', { class: 'dim', text: 'Motif : ' + req.reason }),
+            req.status === 'pending' ? el('div', { class: 'actions' },
+              el('button', { type: 'button', class: 'btn primary sm', text: 'Approuver et supprimer', onclick: () => decide(req, true) }),
+              el('button', { type: 'button', class: 'btn danger sm', text: 'Refuser', onclick: () => decide(req, false) })) : null
+          ));
+          requestPanel.replaceChildren(el('h3', { text: 'Demandes de suppression à valider par le PDG' }),
+            ...(cards.length ? cards : [el('p', { class: 'empty-state', text: 'Aucune demande.' })]));
+        };
+        const decide = async (req, approve) => {
+          const note = window.prompt(approve ? 'Note de validation (facultative)' : 'Motif du refus');
+          if (!approve && !String(note || '').trim()) return;
+          const result = await sb.rpc('approve_employee_registry_deletion', { p_request_id: req.id, p_approve: approve, p_note: note || null });
+          if (result.error) { toast('Décision impossible : ' + result.error.message, 'err'); return; }
+          toast(approve ? 'Suppression définitive validée et journalisée.' : 'Demande refusée et journalisée.', 'ok');
+          refresh();
+        };
+        importBtn.onclick = async () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) { toast('Choisissez un classeur Excel.', 'err'); return; }
+          if (!window.XLSX) { toast('Le lecteur Excel ne s’est pas chargé. Rechargez la page.', 'err'); return; }
+          importBtn.disabled = true;
+          try {
+            const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+            const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const sheetRows = {};
+            workbook.SheetNames.forEach(name => { sheetRows[name] = XLSX.utils.sheet_to_json(workbook.Sheets[name], { defval: '', raw: false }); });
+            const identitySheet = workbook.SheetNames.find(name => normalize(name).includes('identificationgenerale')) || workbook.SheetNames[0];
+            const identityRows = sheetRows[identitySheet] || [];
+            const valueFor = (row, names) => {
+              const key = Object.keys(row).find(k => names.includes(normalize(k)));
+              return key ? String(row[key] || '').trim() : '';
+            };
+            const employees = identityRows.map((row, index) => ({
+              matricule: valueFor(row, ['matricule','matriculeemploye','matriculepersonnel']),
+              full_name: valueFor(row, ['nomcomplet','fullname','nometprenom']) || [valueFor(row, ['nom']), valueFor(row, ['prenom'])].filter(Boolean).join(' '),
+              index, sections: {}
+            })).filter(item => item.matricule && item.full_name);
+            if (!employees.length) throw new Error('La feuille Identification générale doit contenir les colonnes Matricule et Nom complet (ou Nom + Prénom).');
+            workbook.SheetNames.forEach(name => (sheetRows[name] || []).forEach((row, index) => {
+              const code = valueFor(row, ['matricule','matriculeemploye','matriculepersonnel']);
+              const target = code ? employees.find(item => item.matricule === code) : ((sheetRows[name].length === employees.length) ? employees[index] : null);
+              if (target) { if (!target.sections[name]) target.sections[name] = []; target.sections[name].push(row); }
+            }));
+            const auth = await sb.auth.getUser();
+            for (const item of employees) {
+              const result = await sb.from('employee_registry').upsert({
+                matricule: item.matricule, full_name: item.full_name, sections: item.sections,
+                source_filename: file.name, imported_by: auth.data.user.id, updated_at: new Date().toISOString()
+              }, { onConflict: 'matricule' });
+              if (result.error) throw new Error(item.matricule + ' : ' + result.error.message);
+            }
+            toast(employees.length + ' dossier(s) importé(s) ou actualisé(s).', 'ok'); fileInput.value = ''; refresh();
+          } catch (error) { toast('Import Excel interrompu : ' + error.message, 'err'); }
+          finally { importBtn.disabled = false; }
+        };
+        search.addEventListener('input', renderRows);
+        const importPanel = el('section', { class: 'overview-panel' },
+          el('h3', { text: 'Importer le classeur officiel' }),
+          el('p', { class: 'dim', text: 'Formats .xlsx et .xls. L’association des rubriques se fait par matricule ; sans matricule, l’alignement des lignes est utilisé uniquement si les feuilles ont le même nombre de lignes.' }),
+          TS1.field('Classeur Excel', fileInput), importBtn, status);
+        const table = el('div', { class: 'table-wrap' }, el('table', {},
+          el('thead', {}, el('tr', {}, ...['Matricule','Nom complet','Modifié le','Source','Actions'].map(label => el('th', { text: label })))),
+          tbody));
+        mainContent.replaceChildren(title, importPanel,
+          el('section', { class: 'overview-panel' }, el('h3', { text: 'Dossiers enregistrés' }), TS1.field('Recherche', search), table),
+          requestPanel,
+          el('p', { class: 'overview-note', text: 'Le classeur reste hors ligne. Le secrétaire autorisé peut ajouter, modifier et importer. Toute suppression définitive nécessite un motif et la validation du PDG.' }));
+        refresh();
+    } else if (id === 'memberRecords') {
         const members = (appData.team || []).filter(m => m.active !== false);
         const exportCsv = () => {
           const columns = ['Nom complet','Fonction','Pôle','E-mail professionnel','Statut'];
