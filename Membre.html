@@ -19,6 +19,52 @@
         .auth-card .stack .btn { width: 100%; }
         .auth-card > a { display: inline-block; margin-top: 18px; color: var(--text-dim); text-decoration: none; }
         .auth-card > a:hover { color: var(--text-main); }
+
+        /* Espace membre — responsive layout and identity */
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+        #app { width: 100%; max-width: 100%; min-width: 0; }
+        #app > .top {
+            width: 100%; min-width: 0; display: flex; align-items: center;
+            justify-content: space-between; flex-wrap: wrap; gap: 14px;
+            padding: 16px clamp(16px, 4vw, 48px);
+            border-bottom: 1px solid rgba(143,174,215,.16);
+            background: rgba(5,15,31,.96);
+        }
+        #app > .top .brand { display:flex; align-items:center; gap:12px; min-width:0; max-width:100%; }
+        #app > .top .brand strong { display:block; max-width:260px; font-size:clamp(.92rem,2vw,1.12rem); line-height:1.35; white-space:normal; }
+        #app > .top .tools { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; min-width:0; }
+        #app > .wrap { width:min(1180px, calc(100% - 40px)); max-width:1180px; min-width:0; margin:0 auto; padding:clamp(20px,4vw,42px) 0 64px; }
+        #app .member-welcome {
+            display:flex; align-items:flex-end; justify-content:space-between; gap:24px;
+            min-width:0; margin:0 0 30px; padding:clamp(22px,4vw,38px);
+            border:1px solid rgba(111,166,231,.22); border-radius:22px;
+            background:radial-gradient(circle at 90% 10%,rgba(38,112,197,.24),transparent 34%),linear-gradient(135deg,#0d2340,#081426 72%);
+            box-shadow:0 18px 48px rgba(0,0,0,.18);
+        }
+        #app .member-welcome-copy { min-width:0; }
+        #app .member-eyebrow { display:block; margin-bottom:12px; color:#83baff; font-size:.7rem; font-weight:800; letter-spacing:.14em; }
+        #app .member-welcome h1 { margin:0; font-size:clamp(1.7rem,4vw,2.65rem); line-height:1.12; letter-spacing:-.035em; overflow-wrap:anywhere; }
+        #app .member-welcome-name { margin:7px 0 0; color:#d8e8fb; font-size:clamp(1.15rem,2.6vw,1.65rem); font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+        #app .member-welcome-subtitle { max-width:600px; margin:12px 0 0; color:#a9bad0; font-size:.92rem; line-height:1.65; }
+        #app .member-welcome-badges { display:flex; flex-wrap:wrap; gap:7px; justify-content:flex-end; }
+        #app .wrap > section { min-width:0; margin:0 0 30px; }
+        #app .section-title { margin:0 0 15px; font-size:clamp(1.15rem,2.4vw,1.55rem); line-height:1.3; letter-spacing:-.02em; overflow-wrap:anywhere; }
+        #app .links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:12px; }
+        #app .links .btn { min-width:0; min-height:68px; justify-content:flex-start; padding:16px 18px; white-space:normal; text-align:left; line-height:1.4; }
+        #app .empty { max-width:100%; padding:22px; border:1px dashed rgba(143,174,215,.2); border-radius:14px; color:#9fb1c8; background:rgba(255,255,255,.025); text-align:center; line-height:1.65; }
+        @media (max-width:700px) {
+            #app > .top { align-items:flex-start; flex-direction:column; padding:14px 16px; }
+            #app > .top .brand { width:100%; }
+            #app > .top .brand strong { max-width:none; }
+            #app > .top .tools { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); justify-content:stretch; }
+            #app > .top .tools .btn { min-width:0; width:100%; justify-content:center; padding:10px 8px; font-size:.76rem; }
+            #app > .wrap { width:calc(100% - 32px); padding-top:18px; }
+            #app .member-welcome { display:block; padding:22px 18px; margin-bottom:24px; border-radius:17px; }
+            #app .member-welcome-badges { justify-content:flex-start; margin-top:17px; }
+            #app .section-title { margin-bottom:12px; }
+            #app .wrap > section { margin-bottom:24px; }
+        }
     </style>
 </head>
 <body>
